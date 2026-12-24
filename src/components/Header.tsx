@@ -10,10 +10,11 @@ function BrandMark() {
     return (
       <Image
         src={SITE_CONFIG.images.logo}
-        alt={SITE_CONFIG.brandName}
+        alt="Logo hệ sinh thái EZ Wash"
         width={64}
         height={64}
-        preload
+        sizes="56px"
+        loading="eager"
         className="h-14 w-14 object-contain"
       />
     );

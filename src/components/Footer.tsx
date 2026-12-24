@@ -7,9 +7,10 @@ function FooterLogo() {
     return (
       <Image
         src={SITE_CONFIG.images.logo}
-        alt={SITE_CONFIG.brandName}
+        alt="Logo Công ty TNHH EZ Wash"
         width={96}
         height={96}
+        sizes="80px"
         className="h-20 w-20 object-contain"
       />
     );
