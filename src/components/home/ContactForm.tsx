@@ -1,0 +1,331 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+
+const INTEREST_OPTIONS = [
+  "Rửa xe 24h",
+  "Hệ thống Giặt sấy tự động EZ Wash",
+  "Sản phẩm Tẩy rửa, Nước rửa & Nước giặt",
+  "Hợp tác mở chuỗi",
+] as const;
+
+type InterestOption = (typeof INTEREST_OPTIONS)[number];
+
+interface FormState {
+  fullName: string;
+  phone: string;
+  interest: InterestOption;
+  note: string;
+}
+
+interface FormErrors {
+  fullName?: string;
+  phone?: string;
+}
+
+interface ContactFormProps {
+  zaloHref: string;
+  hotlineDisplay: string;
+}
+
+const INITIAL_FORM_STATE: FormState = {
+  fullName: "",
+  phone: "",
+  interest: INTEREST_OPTIONS[0],
+  note: "",
+};
+
+export default function ContactForm({
+  zaloHref,
+  hotlineDisplay,
+}: ContactFormProps) {
+  const [formState, setFormState] = useState<FormState>(INITIAL_FORM_STATE);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [submittedData, setSubmittedData] = useState<FormState | null>(null);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const trimmedName = formState.fullName.trim();
+    const cleanedDigits = formState.phone.replace(/[\s.-]/g, "");
+    const nextErrors: FormErrors = {};
+
+    if (!trimmedName) {
+      nextErrors.fullName = "Vui lòng nhập họ và tên.";
+    }
+
+    if (!cleanedDigits) {
+      nextErrors.phone = "Vui lòng nhập số điện thoại hoặc Zalo.";
+    } else if (!/^\+?\d{9,11}$/.test(cleanedDigits)) {
+      nextErrors.phone =
+        "Số điện thoại chưa hợp lệ (vui lòng nhập từ 9 đến 11 chữ số).";
+    }
+
+    if (nextErrors.fullName || nextErrors.phone) {
+      setErrors(nextErrors);
+      return;
+    }
+
+    setErrors({});
+    setSubmittedData({
+      ...formState,
+      fullName: trimmedName,
+      phone: formState.phone.trim(),
+      note: formState.note.trim(),
+    });
+  }
+
+  function handleReset() {
+    setFormState(INITIAL_FORM_STATE);
+    setErrors({});
+    setSubmittedData(null);
+  }
+
+  if (submittedData) {
+    return (
+      <div className="rounded-3xl border border-ez-ice bg-white p-6 text-ez-navy shadow-xl sm:p-8">
+        <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-ez-ice text-ez-primary-dark">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="h-6 w-6"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </div>
+
+        <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-ez-navy">
+          Đã ghi nhận yêu cầu tư vấn
+        </h3>
+        <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+          Cảm ơn <span className="font-semibold text-ez-navy">{submittedData.fullName}</span>. EZ Wash đã tiếp nhận thông tin quan tâm và sẽ liên hệ lại sớm nhất. Để được trao đổi ngay, anh/chị có thể nhắn Zalo hoặc gọi hotline.
+        </p>
+
+        <dl className="mt-6 space-y-2.5 rounded-2xl border border-border-subtle bg-surface-muted p-4 text-sm">
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-4">
+            <dt className="text-text-secondary">Họ và tên:</dt>
+            <dd className="font-semibold text-ez-navy">
+              {submittedData.fullName}
+            </dd>
+          </div>
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-4">
+            <dt className="text-text-secondary">SĐT / Zalo:</dt>
+            <dd className="font-semibold text-ez-navy">{submittedData.phone}</dd>
+          </div>
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-4">
+            <dt className="text-text-secondary">Mảng quan tâm:</dt>
+            <dd className="font-semibold text-ez-navy">
+              {submittedData.interest}
+            </dd>
+          </div>
+          {submittedData.note ? (
+            <div className="flex flex-col gap-0.5 border-t border-border-subtle pt-2.5">
+              <dt className="text-text-secondary">Ghi chú khu vực & quy mô:</dt>
+              <dd className="font-medium text-ez-navy">{submittedData.note}</dd>
+            </div>
+          ) : null}
+        </dl>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href={zaloHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ez-primary px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ez-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
+          >
+            <span>Nhắn Zalo {hotlineDisplay}</span>
+          </a>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex h-11 items-center justify-center rounded-full border border-border-subtle bg-white px-5 text-sm font-semibold text-ez-navy transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
+          >
+            Gửi yêu cầu khác
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="rounded-3xl border border-ez-ice bg-white p-6 text-ez-navy shadow-xl sm:p-8"
+    >
+      <h3 className="text-xl font-extrabold tracking-tight text-ez-navy sm:text-2xl">
+        Đăng ký tư vấn mô hình
+      </h3>
+      <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
+        Để lại thông tin để đội ngũ EZ Wash tư vấn bài toán vận hành và hợp tác phù hợp.
+      </p>
+
+      <div className="mt-6 space-y-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="contact-full-name"
+              className="block text-sm font-semibold text-ez-navy"
+            >
+              Họ và tên <span className="text-red-600">*</span>
+            </label>
+            <input
+              id="contact-full-name"
+              name="fullName"
+              type="text"
+              required
+              autoComplete="name"
+              value={formState.fullName}
+              onChange={(event) => {
+                const value = event.target.value;
+                setFormState((prev) => ({ ...prev, fullName: value }));
+                if (errors.fullName) {
+                  setErrors((prev) => ({ ...prev, fullName: undefined }));
+                }
+              }}
+              placeholder="Ví dụ: Nguyễn Minh Anh"
+              aria-invalid={Boolean(errors.fullName)}
+              aria-describedby={
+                errors.fullName ? "contact-full-name-error" : undefined
+              }
+              className={`mt-1.5 block h-11 w-full rounded-xl border bg-surface-muted/50 px-3.5 text-sm text-ez-navy placeholder:text-text-secondary/60 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary ${
+                errors.fullName ? "border-red-500" : "border-border-subtle"
+              }`}
+            />
+            {errors.fullName ? (
+              <p
+                id="contact-full-name-error"
+                className="mt-1.5 text-xs font-medium text-red-600"
+              >
+                {errors.fullName}
+              </p>
+            ) : null}
+          </div>
+
+          <div>
+            <label
+              htmlFor="contact-phone"
+              className="block text-sm font-semibold text-ez-navy"
+            >
+              SĐT/Zalo <span className="text-red-600">*</span>
+            </label>
+            <input
+              id="contact-phone"
+              name="phone"
+              type="tel"
+              required
+              autoComplete="tel"
+              value={formState.phone}
+              onChange={(event) => {
+                const value = event.target.value;
+                setFormState((prev) => ({ ...prev, phone: value }));
+                if (errors.phone) {
+                  setErrors((prev) => ({ ...prev, phone: undefined }));
+                }
+              }}
+              placeholder="Ví dụ: 0901 234 567"
+              aria-invalid={Boolean(errors.phone)}
+              aria-describedby={errors.phone ? "contact-phone-error" : undefined}
+              className={`mt-1.5 block h-11 w-full rounded-xl border bg-surface-muted/50 px-3.5 text-sm text-ez-navy placeholder:text-text-secondary/60 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary ${
+                errors.phone ? "border-red-500" : "border-border-subtle"
+              }`}
+            />
+            {errors.phone ? (
+              <p
+                id="contact-phone-error"
+                className="mt-1.5 text-xs font-medium text-red-600"
+              >
+                {errors.phone}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="contact-interest"
+            className="block text-sm font-semibold text-ez-navy"
+          >
+            Mảng quan tâm
+          </label>
+          <select
+            id="contact-interest"
+            name="interest"
+            value={formState.interest}
+            onChange={(event) =>
+              setFormState((prev) => ({
+                ...prev,
+                interest: event.target.value as InterestOption,
+              }))
+            }
+            className="mt-1.5 block h-11 w-full rounded-xl border border-border-subtle bg-surface-muted/50 px-3.5 text-sm text-ez-navy transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary"
+          >
+            {INTEREST_OPTIONS.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="contact-note"
+            className="block text-sm font-semibold text-ez-navy"
+          >
+            Ghi chú khu vực &amp; quy mô
+          </label>
+          <textarea
+            id="contact-note"
+            name="note"
+            rows={4}
+            value={formState.note}
+            onChange={(event) =>
+              setFormState((prev) => ({ ...prev, note: event.target.value }))
+            }
+            placeholder="Ví dụ: Khu vực Quận 7, TP.HCM; dự kiến mặt bằng khoảng 80–120m², quan tâm mô hình tự phục vụ hoặc nguồn nước rửa..."
+            className="mt-1.5 block w-full resize-none rounded-xl border border-border-subtle bg-surface-muted/50 px-3.5 py-2.5 text-sm leading-relaxed text-ez-navy placeholder:text-text-secondary/60 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary"
+          />
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ez-primary px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ez-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
+      >
+        <span>Gửi yêu cầu tư vấn</span>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="h-4 w-4"
+        >
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </svg>
+      </button>
+
+      <p className="mt-3 text-center text-xs text-text-secondary">
+        Hoặc liên hệ nhanh qua Zalo/Hotline{" "}
+        <a
+          href={zaloHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-ez-primary-dark hover:underline"
+        >
+          {hotlineDisplay}
+        </a>
+        .
+      </p>
+    </form>
+  );
+}
