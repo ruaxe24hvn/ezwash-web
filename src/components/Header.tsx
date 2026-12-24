@@ -13,7 +13,7 @@ function BrandMark() {
         alt={SITE_CONFIG.brandName}
         width={64}
         height={64}
-        priority
+        preload
         className="h-14 w-14 object-contain"
       />
     );

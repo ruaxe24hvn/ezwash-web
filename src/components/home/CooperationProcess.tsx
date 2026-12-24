@@ -210,7 +210,7 @@ export default function CooperationProcess() {
                     type="button"
                     aria-label={`Chuyển đến Bước ${dot.step}`}
                     onClick={() => setActiveIndex(idx)}
-                    className={`h-2.5 rounded-full transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary ${
+                    className={`relative h-2.5 rounded-full transition-all before:absolute before:-inset-2 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary ${
                       idx === activeIndex
                         ? "w-7 bg-ez-primary"
                         : "w-2.5 bg-ez-sky/70 hover:bg-ez-primary/70"

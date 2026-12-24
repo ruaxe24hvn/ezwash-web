@@ -115,10 +115,7 @@ function ArrowUpRightIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 export default function Footer() {
   return (
-    <footer
-      id="lien-he"
-      className="border-t border-ez-primary/30 bg-ez-navy-deep text-white"
-    >
+    <footer className="border-t border-ez-primary/30 bg-ez-navy-deep text-white">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-12">
           <div className="space-y-5 lg:col-span-5">

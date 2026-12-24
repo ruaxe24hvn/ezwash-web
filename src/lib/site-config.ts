@@ -3,6 +3,7 @@ export const SITE_CONFIG = {
   legalName: "Công ty TNHH EZ Wash",
   taxId: "0319797485",
   slogan: "CLEAN FAST. SHINE LAST.",
+  siteUrl: "https://ezwash.vn",
   copyrightYear: 2026,
   description:
     "EZ Wash — Hệ sinh thái vệ sinh thông minh: Rửa xe 24h tự động, Hệ thống Giặt sấy tự động và Giải pháp Tẩy rửa chuyên dụng. CLEAN FAST. SHINE LAST.",
@@ -10,9 +11,11 @@ export const SITE_CONFIG = {
     name: "Rửa xe 24h",
     url: "https://www.ruaxe24h.vn?utm_source=ezwash&utm_medium=referral",
   },
+  sameAs: ["https://www.ruaxe24h.vn"],
   contact: {
     hotlineDisplay: "0818.050.721",
     hotlineRaw: "0818050721",
+    telephoneE164: "+84818050721",
     telHref: "tel:0818050721",
     zaloHref: "https://zalo.me/0818050721",
     email: "info@ezwash.vn",
@@ -27,11 +30,11 @@ export const SITE_CONFIG = {
       "https://res.cloudinary.com/q9yzdhcf/image/upload/v1798146447/%E1%BA%A2nh_ti%E1%BB%87m_r%E1%BB%ADa_xe_24h_25_Dec_2026_4.06_am.png",
   },
   navLinks: [
-    { label: "Hệ sinh thái", href: "#he-sinh-thai" },
-    { label: "Hiệu quả", href: "#hieu-qua" },
-    { label: "Quy trình", href: "#quy-trinh" },
-    { label: "Góc kinh doanh", href: "#goc-kinh-doanh" },
-    { label: "Liên hệ", href: "#lien-he" },
+    { label: "Hệ sinh thái", href: "/#he-sinh-thai" },
+    { label: "Hiệu quả", href: "/#hieu-qua" },
+    { label: "Quy trình", href: "/#quy-trinh" },
+    { label: "Góc kinh doanh", href: "/#goc-kinh-doanh" },
+    { label: "Liên hệ", href: "/#lien-he" },
   ],
   ecosystemItems: [
     {
@@ -43,13 +46,13 @@ export const SITE_CONFIG = {
     {
       name: "Hệ thống Giặt sấy tự động",
       description: "Giặt sấy nhanh, sạch sâu, tiện lợi chuẩn hiện đại",
-      href: "#he-sinh-thai",
+      href: "/#he-sinh-thai",
       external: false,
     },
     {
       name: "Tẩy rửa - Nước rửa & Nước giặt",
       description: "Dòng hóa chất vệ sinh chuyên dụng EZ Wash",
-      href: "#he-sinh-thai",
+      href: "/#he-sinh-thai",
       external: false,
     },
   ],

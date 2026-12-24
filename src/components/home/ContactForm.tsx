@@ -276,7 +276,7 @@ export default function ContactForm({
               aria-describedby={
                 errors.fullName ? "contact-full-name-error" : undefined
               }
-              className={`mt-1.5 block h-11 w-full rounded-xl border bg-surface-muted/50 px-3.5 text-sm text-ez-navy placeholder:text-text-secondary/60 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary disabled:cursor-not-allowed disabled:opacity-70 ${
+              className={`mt-1.5 block h-11 w-full rounded-xl border bg-surface-muted/50 px-3.5 text-sm text-ez-navy placeholder:text-text-secondary/75 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary disabled:cursor-not-allowed disabled:opacity-70 ${
                 errors.fullName ? "border-red-500" : "border-border-subtle"
               }`}
             />
@@ -315,10 +315,10 @@ export default function ContactForm({
                   setSubmitError(null);
                 }
               }}
-              placeholder="Ví dụ: 0901 234 567"
+              placeholder="Nhập số điện thoại hoặc Zalo"
               aria-invalid={Boolean(errors.phone)}
               aria-describedby={errors.phone ? "contact-phone-error" : undefined}
-              className={`mt-1.5 block h-11 w-full rounded-xl border bg-surface-muted/50 px-3.5 text-sm text-ez-navy placeholder:text-text-secondary/60 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary disabled:cursor-not-allowed disabled:opacity-70 ${
+              className={`mt-1.5 block h-11 w-full rounded-xl border bg-surface-muted/50 px-3.5 text-sm text-ez-navy placeholder:text-text-secondary/75 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary disabled:cursor-not-allowed disabled:opacity-70 ${
                 errors.phone ? "border-red-500" : "border-border-subtle"
               }`}
             />
@@ -384,7 +384,7 @@ export default function ContactForm({
               }
             }}
             placeholder="Ví dụ: Khu vực Quận 7, TP.HCM; dự kiến mặt bằng khoảng 80–120m², quan tâm mô hình tự phục vụ hoặc nguồn nước rửa..."
-            className="mt-1.5 block w-full resize-none rounded-xl border border-border-subtle bg-surface-muted/50 px-3.5 py-2.5 text-sm leading-relaxed text-ez-navy placeholder:text-text-secondary/60 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary disabled:cursor-not-allowed disabled:opacity-70"
+            className="mt-1.5 block w-full resize-none rounded-xl border border-border-subtle bg-surface-muted/50 px-3.5 py-2.5 text-sm leading-relaxed text-ez-navy placeholder:text-text-secondary/75 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary disabled:cursor-not-allowed disabled:opacity-70"
           />
         </div>
       </div>
