@@ -46,7 +46,7 @@ export default function CarWashTabs({ carWashUrl }: CarWashTabsProps) {
       <div
         role="tablist"
         aria-label="Khía cạnh vận hành Rửa xe 24h"
-        className="inline-flex w-full flex-wrap gap-2 rounded-2xl border border-ez-ice bg-surface-muted p-1.5 sm:w-auto"
+        className="inline-flex w-full flex-wrap gap-2 rounded-2xl border border-white/80 bg-sky-50/75 p-1.5 backdrop-blur-md sm:w-auto"
       >
         {CAR_WASH_TABS.map((tab) => {
           const isActive = tab.id === activeTab.id;
@@ -75,7 +75,7 @@ export default function CarWashTabs({ carWashUrl }: CarWashTabsProps) {
         id={`panel-${activeTab.id}`}
         role="tabpanel"
         aria-labelledby={`tab-${activeTab.id}`}
-        className="mt-5 rounded-2xl border border-border-subtle bg-white p-5 sm:p-6"
+        className="mt-5 rounded-2xl border border-white/85 bg-white/70 p-5 shadow-[0_4px_20px_rgba(0,148,232,0.06)] backdrop-blur-md sm:p-6"
       >
         <p className="max-w-3xl text-base leading-relaxed text-text-secondary">
           {activeTab.body}
@@ -85,7 +85,7 @@ export default function CarWashTabs({ carWashUrl }: CarWashTabsProps) {
           {activeTab.highlights.map((item) => (
             <li
               key={item}
-              className="flex items-center gap-2.5 rounded-xl border border-ez-ice bg-surface-muted px-3.5 py-2.5 text-sm font-medium text-ez-navy"
+              className="flex items-center gap-2.5 rounded-xl border border-ez-ice/90 bg-white/85 px-3.5 py-2.5 text-sm font-medium text-ez-navy"
             >
               <svg
                 viewBox="0 0 24 24"

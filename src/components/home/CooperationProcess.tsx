@@ -71,11 +71,11 @@ export default function CooperationProcess() {
   const currentStep = PROCESS_STEPS[activeIndex] ?? PROCESS_STEPS[0];
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
       <div
         role="tablist"
         aria-label="Các bước quy trình hợp tác EZ Wash"
-        className="flex flex-col gap-3 lg:col-span-5"
+        className="flex flex-col gap-3.5 lg:col-span-5"
       >
         {PROCESS_STEPS.map((item, index) => {
           const isActive = index === activeIndex;
@@ -88,10 +88,10 @@ export default function CooperationProcess() {
               aria-selected={isActive}
               aria-controls={`process-panel-${item.step}`}
               onClick={() => setActiveIndex(index)}
-              className={`group flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary sm:p-5 ${
+              className={`water-glass group flex w-full items-start gap-4 rounded-2xl p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary sm:p-5 ${
                 isActive
-                  ? "border-ez-primary bg-ez-ice/70 text-ez-navy shadow-sm"
-                  : "border-border-subtle bg-white text-ez-navy hover:border-ez-sky hover:bg-surface-muted"
+                  ? "!border-ez-primary/60 !bg-ez-ice/80 text-ez-navy shadow-[0_12px_32px_rgba(0,148,232,0.16)]"
+                  : "text-ez-navy"
               }`}
             >
               <span
@@ -124,7 +124,7 @@ export default function CooperationProcess() {
           id={`process-panel-${currentStep.step}`}
           role="tabpanel"
           aria-labelledby={`process-tab-${currentStep.step}`}
-          className="flex h-full flex-col justify-between rounded-3xl border border-ez-ice bg-surface-muted p-6 shadow-sm sm:p-8"
+          className="water-glass flex h-full flex-col justify-between rounded-3xl p-6 hover:transform-none sm:p-8"
         >
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -151,7 +151,7 @@ export default function CooperationProcess() {
                 {currentStep.deliverables.map((deliverable) => (
                   <li
                     key={deliverable}
-                    className="flex items-start gap-3 rounded-xl border border-border-subtle bg-white p-3.5 text-sm leading-relaxed text-ez-navy"
+                    className="flex items-start gap-3 rounded-xl border border-white/85 bg-white/75 p-3.5 text-sm leading-relaxed text-ez-navy backdrop-blur-sm"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -173,7 +173,7 @@ export default function CooperationProcess() {
           </div>
 
           <div className="mt-6 space-y-5">
-            <div className="rounded-2xl border border-ez-sky/60 bg-white px-4 py-3.5">
+            <div className="rounded-2xl border border-ez-sky/60 bg-white/85 px-4 py-3.5 backdrop-blur-sm">
               <p className="text-xs font-semibold tracking-wider text-ez-primary-dark uppercase">
                 Kết quả đầu ra
               </p>

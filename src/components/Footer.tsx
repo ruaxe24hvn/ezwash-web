@@ -116,13 +116,13 @@ function ArrowUpRightIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 export default function Footer() {
   return (
-    <footer className="border-t border-ez-primary/30 bg-ez-navy-deep text-white">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+    <footer className="border-t border-ez-sky/25 bg-gradient-to-b from-[#001230] to-[#001C48] text-white">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-12">
           <div className="space-y-5 lg:col-span-5">
             <Link
               href="/"
-              className="inline-flex items-center rounded-xl bg-white p-2.5 shadow-sm transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
+              className="inline-flex items-center rounded-2xl bg-white/95 p-3 shadow-[0_8px_24px_rgba(0,148,232,0.18)] transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
               aria-label={`Trang chủ ${SITE_CONFIG.brandName}`}
             >
               <FooterLogo />
@@ -256,14 +256,14 @@ export default function Footer() {
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group block rounded-xl border border-white/10 bg-white/5 p-3.5 transition-colors hover:border-ez-primary/60 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
+                        className="water-glass-dark group block rounded-xl p-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
                       >
                         {content}
                       </a>
                     ) : (
                       <Link
                         href={item.href}
-                        className="group block rounded-xl border border-white/10 bg-white/5 p-3.5 transition-colors hover:border-ez-primary/60 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
+                        className="water-glass-dark group block rounded-xl p-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
                       >
                         {content}
                       </Link>
@@ -285,7 +285,7 @@ export default function Footer() {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-medium text-white/90 transition-colors hover:border-ez-sky/60 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
+                    className="water-glass-dark group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-white/90 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
                   >
                     <span className="inline-flex items-center gap-3">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-ez-primary/20 text-ez-sky transition-colors group-hover:bg-ez-primary group-hover:text-white">

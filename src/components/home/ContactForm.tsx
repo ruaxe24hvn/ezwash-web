@@ -162,7 +162,7 @@ export default function ContactForm({
 
   if (submittedData) {
     return (
-      <div className="rounded-3xl border border-ez-ice bg-white p-6 text-ez-navy shadow-xl sm:p-8">
+      <div className="rounded-3xl border border-white/80 bg-white/92 p-6 text-ez-navy shadow-[0_20px_50px_rgba(0,18,48,0.32)] backdrop-blur-xl sm:p-8">
         <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-ez-ice text-ez-primary-dark">
           <svg
             viewBox="0 0 24 24"
@@ -235,7 +235,7 @@ export default function ContactForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-3xl border border-ez-ice bg-white p-6 text-ez-navy shadow-xl sm:p-8"
+      className="rounded-3xl border border-white/80 bg-white/92 p-6 text-ez-navy shadow-[0_20px_50px_rgba(0,18,48,0.32)] backdrop-blur-xl sm:p-8"
     >
       <h3 className="text-xl font-extrabold tracking-tight text-ez-navy sm:text-2xl">
         Đăng ký tư vấn mô hình

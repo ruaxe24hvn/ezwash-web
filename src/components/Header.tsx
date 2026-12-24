@@ -11,25 +11,25 @@ function BrandMark() {
       <Image
         src={SITE_CONFIG.images.logo}
         alt="Logo hệ sinh thái EZ Wash"
-        width={64}
-        height={64}
-        sizes="56px"
-        loading="eager"
-        className="h-14 w-14 object-contain"
+        width={144}
+        height={144}
+        sizes="(max-width: 768px) 56px, (max-width: 1024px) 64px, 72px"
+        priority
+        className="h-14 w-auto object-contain md:h-16 lg:h-[72px]"
       />
     );
   }
 
   return (
-    <span className="inline-flex items-center gap-2.5">
+    <span className="inline-flex items-center gap-3">
       <svg
-        width="36"
-        height="36"
+        width="44"
+        height="44"
         viewBox="0 0 36 36"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="h-9 w-9 shrink-0"
+        className="h-11 w-11 shrink-0 md:h-12 md:w-12"
       >
         <rect width="36" height="36" rx="10" fill="#001C48" />
         <path
@@ -45,13 +45,8 @@ function BrandMark() {
           fill="#DCF4FC"
         />
       </svg>
-      <span className="flex flex-col leading-none">
-        <span className="text-[19px] font-extrabold tracking-tight text-ez-navy">
-          EZ <span className="text-ez-primary">Wash</span>
-        </span>
-        <span className="mt-0.5 text-[9.5px] font-semibold tracking-[0.16em] text-text-secondary uppercase">
-          Clean Fast. Shine Last.
-        </span>
+      <span className="text-2xl font-extrabold tracking-tight text-ez-navy">
+        EZ <span className="text-ez-primary">Wash</span>
       </span>
     </span>
   );
@@ -137,8 +132,8 @@ export default function Header() {
   }, [mobileMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-ez-ice bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 w-full border-b border-sky-100/80 bg-white/80 shadow-[0_4px_24px_rgba(0,28,72,0.04)] backdrop-blur-xl">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 md:h-24 lg:px-8">
         <Link
           href="/"
           className="flex shrink-0 items-center rounded-lg py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
@@ -150,23 +145,23 @@ export default function Header() {
 
         <nav
           aria-label="Điều hướng chính"
-          className="hidden items-center gap-1 lg:flex xl:gap-2"
+          className="hidden items-center gap-8 lg:flex"
         >
           {SITE_CONFIG.navLinks.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-ez-navy transition-colors hover:bg-ez-ice/60 hover:text-ez-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
+              className="whitespace-nowrap py-2 text-sm font-semibold text-ez-navy/90 transition-colors hover:text-ez-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ez-primary"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-2.5 md:flex">
+        <div className="hidden shrink-0 items-center gap-3 md:flex">
           <a
             href={SITE_CONFIG.contact.telHref}
-            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-ez-sky bg-ez-ice px-3.5 text-sm font-semibold text-ez-navy transition-colors hover:border-ez-primary hover:bg-ez-ice/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
+            className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-ez-sky/80 bg-ez-ice/75 px-4 text-sm font-semibold text-ez-navy transition-all hover:-translate-y-0.5 hover:border-ez-primary hover:bg-ez-ice focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
             aria-label={`Gọi hotline ${SITE_CONFIG.contact.hotlineDisplay}`}
           >
             <PhoneIcon className="h-4 w-4 text-ez-primary-dark" />
@@ -177,7 +172,7 @@ export default function Header() {
             href={SITE_CONFIG.carWashBranch.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-ez-primary px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ez-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
+            className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-ez-primary px-5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(0,148,232,0.28)] transition-all hover:-translate-y-0.5 hover:bg-ez-primary-dark hover:shadow-[0_10px_24px_rgba(0,148,232,0.34)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
           >
             <span>{SITE_CONFIG.carWashBranch.name}</span>
             <ArrowUpRightIcon className="h-4 w-4" />
@@ -189,7 +184,7 @@ export default function Header() {
             href={SITE_CONFIG.carWashBranch.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-full bg-ez-primary px-3.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-ez-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary md:hidden"
+            className="inline-flex h-11 items-center gap-1 whitespace-nowrap rounded-full bg-ez-primary px-4 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(0,148,232,0.26)] transition-colors hover:bg-ez-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary md:hidden"
           >
             <span>{SITE_CONFIG.carWashBranch.name}</span>
             <ArrowUpRightIcon className="h-3.5 w-3.5" />
@@ -201,7 +196,7 @@ export default function Header() {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-menu"
             aria-label={mobileMenuOpen ? "Đóng menu" : "Mở menu"}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border-subtle bg-white text-ez-navy transition-colors hover:bg-ez-ice/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sky-100 bg-white/80 text-ez-navy backdrop-blur-md transition-colors hover:bg-ez-ice/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
           >
             <MenuIcon open={mobileMenuOpen} />
           </button>
@@ -211,7 +206,7 @@ export default function Header() {
       {mobileMenuOpen ? (
         <div
           id="mobile-nav-menu"
-          className="border-t border-ez-ice bg-white shadow-lg lg:hidden"
+          className="border-t border-sky-100/80 bg-white/95 shadow-lg backdrop-blur-xl lg:hidden"
         >
           <div className="mx-auto max-w-7xl space-y-4 px-4 py-4 sm:px-6">
             <nav aria-label="Điều hướng di động" className="flex flex-col gap-1">
