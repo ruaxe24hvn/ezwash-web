@@ -11,10 +11,10 @@ function BrandMark() {
       <Image
         src={SITE_CONFIG.images.logo}
         alt={SITE_CONFIG.brandName}
-        width={144}
-        height={42}
+        width={64}
+        height={64}
         priority
-        className="h-9 w-auto object-contain sm:h-10"
+        className="h-14 w-14 object-contain"
       />
     );
   }

@@ -8,9 +8,9 @@ function FooterLogo() {
       <Image
         src={SITE_CONFIG.images.logo}
         alt={SITE_CONFIG.brandName}
-        width={156}
-        height={44}
-        className="h-10 w-auto object-contain"
+        width={96}
+        height={96}
+        className="h-20 w-20 object-contain"
       />
     );
   }
@@ -124,7 +124,7 @@ export default function Footer() {
           <div className="space-y-5 lg:col-span-5">
             <Link
               href="/"
-              className="inline-flex items-center rounded-xl bg-white px-4 py-2.5 shadow-sm transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
+              className="inline-flex items-center rounded-xl bg-white p-2.5 shadow-sm transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
               aria-label={`Trang chủ ${SITE_CONFIG.brandName}`}
             >
               <FooterLogo />

@@ -20,9 +20,11 @@ export const SITE_CONFIG = {
     googleMapsUrl: "https://maps.app.goo.gl/xaEWENpeZ6WdvzGW8",
   },
   images: {
-    logo: "DÁN_URL_LOGO_CLOUDINARY_VÀO_ĐÂY",
-    stationHero: "DÁN_URL_ẢNH_TRẠM_RỬA_XE_VÀO_ĐÂY",
-    bayFeature: "DÁN_URL_ẢNH_KHOANG_DỊCH_VỤ_VÀO_ĐÂY",
+    logo: "https://res.cloudinary.com/q9yzdhcf/image/upload/v1798145134/Code_Generated_Image.png",
+    stationHero:
+      "https://res.cloudinary.com/q9yzdhcf/image/upload/v1798146311/1792942293317_198683627814251173_5396447363095889792_79da5f489b7f22115bd36a5241ada802.jpg",
+    bayFeature:
+      "https://res.cloudinary.com/q9yzdhcf/image/upload/v1798146447/%E1%BA%A2nh_ti%E1%BB%87m_r%E1%BB%ADa_xe_24h_25_Dec_2026_4.06_am.png",
   },
   navLinks: [
     { label: "Hệ sinh thái", href: "#he-sinh-thai" },
