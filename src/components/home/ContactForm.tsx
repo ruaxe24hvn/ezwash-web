@@ -35,49 +35,128 @@ const INITIAL_FORM_STATE: FormState = {
   note: "",
 };
 
+interface LeadsApiResponse {
+  message?: string;
+  error?: string;
+  fieldErrors?: {
+    full_name?: string;
+    phone?: string;
+    interest?: string;
+    note?: string;
+    source?: string;
+  };
+  data?: {
+    full_name?: string;
+    phone?: string;
+    interest?: string;
+    note?: string | null;
+  };
+}
+
 export default function ContactForm({
   zaloHref,
   hotlineDisplay,
 }: ContactFormProps) {
   const [formState, setFormState] = useState<FormState>(INITIAL_FORM_STATE);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedData, setSubmittedData] = useState<FormState | null>(null);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (isSubmitting) {
+      return;
+    }
+
     const trimmedName = formState.fullName.trim();
-    const cleanedDigits = formState.phone.replace(/[\s.-]/g, "");
+    const trimmedPhone = formState.phone.trim();
+    const trimmedNote = formState.note.trim();
+    const digitsOnly = trimmedPhone.replace(/\D/g, "");
     const nextErrors: FormErrors = {};
 
     if (!trimmedName) {
       nextErrors.fullName = "Vui lòng nhập họ và tên.";
     }
 
-    if (!cleanedDigits) {
+    if (!trimmedPhone) {
       nextErrors.phone = "Vui lòng nhập số điện thoại hoặc Zalo.";
-    } else if (!/^\+?\d{9,11}$/.test(cleanedDigits)) {
+    } else if (digitsOnly.length < 9 || digitsOnly.length > 15) {
       nextErrors.phone =
-        "Số điện thoại chưa hợp lệ (vui lòng nhập từ 9 đến 11 chữ số).";
+        "Số điện thoại chưa hợp lệ (vui lòng nhập tối thiểu 9 chữ số).";
     }
 
     if (nextErrors.fullName || nextErrors.phone) {
       setErrors(nextErrors);
+      setSubmitError(null);
       return;
     }
 
     setErrors({});
-    setSubmittedData({
-      ...formState,
-      fullName: trimmedName,
-      phone: formState.phone.trim(),
-      note: formState.note.trim(),
-    });
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          full_name: trimmedName,
+          phone: trimmedPhone,
+          interest: formState.interest,
+          note: trimmedNote || null,
+          source: "ezwash_home",
+        }),
+      });
+
+      const payload: LeadsApiResponse | null = await response
+        .json()
+        .catch(() => null);
+
+      if (!response.ok) {
+        if (payload?.fieldErrors) {
+          setErrors({
+            fullName: payload.fieldErrors.full_name,
+            phone: payload.fieldErrors.phone,
+          });
+        }
+        setSubmitError(
+          payload?.error ??
+            "Không thể gửi yêu cầu tư vấn lúc này. Vui lòng thử lại sau."
+        );
+        return;
+      }
+
+      const savedInterest = payload?.data?.interest;
+      const resolvedInterest = INTEREST_OPTIONS.includes(
+        savedInterest as InterestOption
+      )
+        ? (savedInterest as InterestOption)
+        : formState.interest;
+
+      setSubmittedData({
+        fullName: payload?.data?.full_name ?? trimmedName,
+        phone: payload?.data?.phone ?? trimmedPhone,
+        interest: resolvedInterest,
+        note: payload?.data?.note ?? trimmedNote,
+      });
+    } catch {
+      setSubmitError(
+        "Không thể kết nối đến máy chủ. Vui lòng kiểm tra đường truyền và thử lại."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function handleReset() {
     setFormState(INITIAL_FORM_STATE);
     setErrors({});
+    setSubmitError(null);
+    setIsSubmitting(false);
     setSubmittedData(null);
   }
 
@@ -180,6 +259,7 @@ export default function ContactForm({
               type="text"
               required
               autoComplete="name"
+              disabled={isSubmitting}
               value={formState.fullName}
               onChange={(event) => {
                 const value = event.target.value;
@@ -187,13 +267,16 @@ export default function ContactForm({
                 if (errors.fullName) {
                   setErrors((prev) => ({ ...prev, fullName: undefined }));
                 }
+                if (submitError) {
+                  setSubmitError(null);
+                }
               }}
               placeholder="Ví dụ: Nguyễn Minh Anh"
               aria-invalid={Boolean(errors.fullName)}
               aria-describedby={
                 errors.fullName ? "contact-full-name-error" : undefined
               }
-              className={`mt-1.5 block h-11 w-full rounded-xl border bg-surface-muted/50 px-3.5 text-sm text-ez-navy placeholder:text-text-secondary/60 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary ${
+              className={`mt-1.5 block h-11 w-full rounded-xl border bg-surface-muted/50 px-3.5 text-sm text-ez-navy placeholder:text-text-secondary/60 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary disabled:cursor-not-allowed disabled:opacity-70 ${
                 errors.fullName ? "border-red-500" : "border-border-subtle"
               }`}
             />
@@ -220,6 +303,7 @@ export default function ContactForm({
               type="tel"
               required
               autoComplete="tel"
+              disabled={isSubmitting}
               value={formState.phone}
               onChange={(event) => {
                 const value = event.target.value;
@@ -227,11 +311,14 @@ export default function ContactForm({
                 if (errors.phone) {
                   setErrors((prev) => ({ ...prev, phone: undefined }));
                 }
+                if (submitError) {
+                  setSubmitError(null);
+                }
               }}
               placeholder="Ví dụ: 0901 234 567"
               aria-invalid={Boolean(errors.phone)}
               aria-describedby={errors.phone ? "contact-phone-error" : undefined}
-              className={`mt-1.5 block h-11 w-full rounded-xl border bg-surface-muted/50 px-3.5 text-sm text-ez-navy placeholder:text-text-secondary/60 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary ${
+              className={`mt-1.5 block h-11 w-full rounded-xl border bg-surface-muted/50 px-3.5 text-sm text-ez-navy placeholder:text-text-secondary/60 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary disabled:cursor-not-allowed disabled:opacity-70 ${
                 errors.phone ? "border-red-500" : "border-border-subtle"
               }`}
             />
@@ -256,14 +343,18 @@ export default function ContactForm({
           <select
             id="contact-interest"
             name="interest"
+            disabled={isSubmitting}
             value={formState.interest}
-            onChange={(event) =>
+            onChange={(event) => {
               setFormState((prev) => ({
                 ...prev,
                 interest: event.target.value as InterestOption,
-              }))
-            }
-            className="mt-1.5 block h-11 w-full rounded-xl border border-border-subtle bg-surface-muted/50 px-3.5 text-sm text-ez-navy transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary"
+              }));
+              if (submitError) {
+                setSubmitError(null);
+              }
+            }}
+            className="mt-1.5 block h-11 w-full rounded-xl border border-border-subtle bg-surface-muted/50 px-3.5 text-sm text-ez-navy transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary disabled:cursor-not-allowed disabled:opacity-70"
           >
             {INTEREST_OPTIONS.map((option) => (
               <option key={option} value={option}>
@@ -284,34 +375,76 @@ export default function ContactForm({
             id="contact-note"
             name="note"
             rows={4}
+            disabled={isSubmitting}
             value={formState.note}
-            onChange={(event) =>
-              setFormState((prev) => ({ ...prev, note: event.target.value }))
-            }
+            onChange={(event) => {
+              setFormState((prev) => ({ ...prev, note: event.target.value }));
+              if (submitError) {
+                setSubmitError(null);
+              }
+            }}
             placeholder="Ví dụ: Khu vực Quận 7, TP.HCM; dự kiến mặt bằng khoảng 80–120m², quan tâm mô hình tự phục vụ hoặc nguồn nước rửa..."
-            className="mt-1.5 block w-full resize-none rounded-xl border border-border-subtle bg-surface-muted/50 px-3.5 py-2.5 text-sm leading-relaxed text-ez-navy placeholder:text-text-secondary/60 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary"
+            className="mt-1.5 block w-full resize-none rounded-xl border border-border-subtle bg-surface-muted/50 px-3.5 py-2.5 text-sm leading-relaxed text-ez-navy placeholder:text-text-secondary/60 transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary disabled:cursor-not-allowed disabled:opacity-70"
           />
         </div>
       </div>
 
+      {submitError ? (
+        <div
+          role="alert"
+          className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+        >
+          {submitError}
+        </div>
+      ) : null}
+
       <button
         type="submit"
-        className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ez-primary px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ez-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
+        disabled={isSubmitting}
+        className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ez-primary px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ez-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary disabled:cursor-not-allowed disabled:opacity-70"
       >
-        <span>Gửi yêu cầu tư vấn</span>
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          className="h-4 w-4"
-        >
-          <path d="M5 12h14" />
-          <path d="m12 5 7 7-7 7" />
-        </svg>
+        {isSubmitting ? (
+          <>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              className="h-4 w-4 animate-spin"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                strokeWidth={3}
+                className="opacity-25"
+              />
+              <path
+                fill="currentColor"
+                d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4Z"
+                className="opacity-90"
+              />
+            </svg>
+            <span>Đang gửi yêu cầu...</span>
+          </>
+        ) : (
+          <>
+            <span>Gửi yêu cầu tư vấn</span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="h-4 w-4"
+            >
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </>
+        )}
       </button>
 
       <p className="mt-3 text-center text-xs text-text-secondary">
