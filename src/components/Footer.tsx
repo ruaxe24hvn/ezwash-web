@@ -339,20 +339,9 @@ export default function Footer({
           <p>
             © {brand.copyrightYear} {brand.legalName}. Bảo lưu mọi quyền.
           </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link
-              href="/admin"
-              className="text-white/45 transition-colors hover:text-ez-sky focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
-            >
-              Quản trị nội dung
-            </Link>
-            <span aria-hidden="true" className="text-white/25">
-              ·
-            </span>
-            <p className="font-medium tracking-[0.16em] text-ez-sky/90 uppercase">
-              {brand.slogan}
-            </p>
-          </div>
+          <p className="font-medium tracking-[0.16em] text-ez-sky/90 uppercase">
+            {brand.slogan}
+          </p>
         </div>
       </div>
     </footer>
