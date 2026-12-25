@@ -11,10 +11,22 @@ interface ImagePickerControlProps {
   onImageUrlChange: (url: string) => void;
   onAltTextChange?: (alt: string) => void;
   allowEmpty?: boolean;
+  acceptIco?: boolean;
+  previewMode?: "cover" | "icon";
+  emptyResetLabel?: string;
+}
+
+function isIcoFile(file: File): boolean {
+  const mime = file.type.toLowerCase();
+  return (
+    mime === "image/x-icon" ||
+    mime === "image/vnd.microsoft.icon" ||
+    file.name.toLowerCase().endsWith(".ico")
+  );
 }
 
 async function compressImageIfNeeded(file: File): Promise<File> {
-  if (file.type === "image/gif" || file.size <= 350 * 1024) {
+  if (file.type === "image/gif" || isIcoFile(file) || file.size <= 350 * 1024) {
     return file;
   }
 
@@ -79,6 +91,9 @@ export default function ImagePickerControl({
   onImageUrlChange,
   onAltTextChange,
   allowEmpty = false,
+  acceptIco = false,
+  previewMode = "cover",
+  emptyResetLabel = "Dùng logo vector mặc định",
 }: ImagePickerControlProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -87,8 +102,14 @@ export default function ImagePickerControl({
 
   async function uploadFile(file: File) {
     setError(null);
-    if (!file.type.startsWith("image/")) {
-      setError("Vui lòng chọn tệp hình ảnh (PNG, JPG, WebP, GIF, AVIF).");
+    const validType =
+      file.type.startsWith("image/") || (acceptIco && isIcoFile(file));
+    if (!validType) {
+      setError(
+        acceptIco
+          ? "Vui lòng chọn tệp hình ảnh (PNG, JPG, WebP, GIF, AVIF hoặc ICO)."
+          : "Vui lòng chọn tệp hình ảnh (PNG, JPG, WebP, GIF, AVIF)."
+      );
       return;
     }
 
@@ -121,9 +142,13 @@ export default function ImagePickerControl({
     }
   }
 
+  const acceptValue = acceptIco
+    ? "image/png,image/jpeg,image/webp,image/gif,image/avif,image/x-icon,image/vnd.microsoft.icon,.ico"
+    : "image/png,image/jpeg,image/webp,image/gif,image/avif";
+
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-[#001c48]">{label}</span>
         {allowEmpty && imageUrl ? (
           <button
@@ -131,7 +156,7 @@ export default function ImagePickerControl({
             onClick={() => onImageUrlChange("")}
             className="text-[11px] font-medium text-red-600 hover:underline"
           >
-            Dùng logo vector mặc định
+            {emptyResetLabel}
           </button>
         ) : null}
       </div>
@@ -155,27 +180,88 @@ export default function ImagePickerControl({
             : "border-[#dce7f2] bg-[#f4faff]"
         }`}
       >
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-slate-100">
-          {imageUrl ? (
-            <CmsImage
-              src={imageUrl}
-              alt={altText ?? label}
-              fill
-              sizes="300px"
-              className="object-cover"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-xs text-slate-500">
-              Chưa có hình ảnh
-            </div>
-          )}
-          {uploading ? (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#001c48]/65 text-xs font-medium text-white backdrop-blur-xs">
-              <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-              <span>Đang tải ảnh lên...</span>
-            </div>
-          ) : null}
-        </div>
+        {previewMode === "icon" ? (
+          <div className="relative flex items-center justify-center gap-5 rounded-lg border border-[#dce7f2] bg-white py-5">
+            {imageUrl ? (
+              <>
+                <div className="flex flex-col items-center gap-1.5">
+                  <div className="relative h-12 w-12 overflow-hidden rounded-xl border border-[#dce7f2] bg-slate-50 p-1">
+                    <CmsImage
+                      src={imageUrl}
+                      alt={altText ?? label}
+                      width={48}
+                      height={48}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <span className="text-[10px] font-medium text-[#3b5272]">
+                    48×48
+                  </span>
+                </div>
+                <div className="flex flex-col items-center gap-1.5">
+                  <div className="relative h-8 w-8 overflow-hidden rounded-lg border border-[#dce7f2] bg-slate-50 p-0.5">
+                    <CmsImage
+                      src={imageUrl}
+                      alt={altText ?? label}
+                      width={32}
+                      height={32}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <span className="text-[10px] font-medium text-[#3b5272]">
+                    32×32
+                  </span>
+                </div>
+                <div className="flex flex-col items-center gap-1.5">
+                  <div className="relative h-5 w-5 overflow-hidden rounded-sm border border-[#dce7f2] bg-slate-50 p-0.5">
+                    <CmsImage
+                      src={imageUrl}
+                      alt={altText ?? label}
+                      width={16}
+                      height={16}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <span className="text-[10px] font-medium text-[#3b5272]">
+                    16×16
+                  </span>
+                </div>
+              </>
+            ) : (
+              <div className="py-2 text-xs text-slate-500">
+                Đang dùng logo thương hiệu làm favicon
+              </div>
+            )}
+            {uploading ? (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#001c48]/65 text-xs font-medium text-white backdrop-blur-xs">
+                <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                <span>Đang tải favicon...</span>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-slate-100">
+            {imageUrl ? (
+              <CmsImage
+                src={imageUrl}
+                alt={altText ?? label}
+                fill
+                sizes="300px"
+                className="object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-xs text-slate-500">
+                Chưa có hình ảnh
+              </div>
+            )}
+            {uploading ? (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#001c48]/65 text-xs font-medium text-white backdrop-blur-xs">
+                <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                <span>Đang tải ảnh lên...</span>
+              </div>
+            ) : null}
+          </div>
+        )}
 
         <div className="mt-2 flex items-center gap-2">
           <button
@@ -194,7 +280,7 @@ export default function ImagePickerControl({
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+            accept={acceptValue}
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0];
@@ -204,7 +290,9 @@ export default function ImagePickerControl({
           />
         </div>
         <p className="mt-1.5 text-center text-[10px] text-[#3b5272]">
-          Hoặc kéo thả ảnh vào khung (tự tối ưu WebP, tối đa 3MB)
+          {acceptIco
+            ? "Kéo thả ảnh PNG/ICO/WebP/JPG vuông (tối đa 3MB)"
+            : "Hoặc kéo thả ảnh vào khung (tự tối ưu WebP, tối đa 3MB)"}
         </p>
       </div>
 

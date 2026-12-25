@@ -12,6 +12,7 @@ const MIME_BY_EXT: Record<string, string> = {
   ".webp": "image/webp",
   ".gif": "image/gif",
   ".avif": "image/avif",
+  ".ico": "image/x-icon",
 };
 
 export async function GET(

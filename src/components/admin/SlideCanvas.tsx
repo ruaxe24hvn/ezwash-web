@@ -2211,6 +2211,45 @@ export default function SlideCanvas({
                 {content.brand.socials.map((s) => s.label).join(" · ")}
               </p>
             </button>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectTarget({ kind: "site-seo" });
+              }}
+              className={`rounded-2xl border p-3.5 text-left transition-all sm:col-span-2 lg:col-span-4 ${
+                selectionMatches(selectedTarget, { kind: "site-seo" })
+                  ? "border-[#7cc8f0] bg-white/20 ring-2 ring-[#0094e8]"
+                  : "border-white/20 bg-white/10 hover:bg-white/15"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[10px] font-bold text-[#7cc8f0] uppercase">
+                  Tiêu đề trang (Tab trình duyệt) &amp; Favicon
+                </p>
+                <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-[#dcf4fc]">
+                  Nhấp để sửa
+                </span>
+              </div>
+              <div className="mt-2 inline-flex max-w-full items-center gap-2 rounded-t-xl border border-white/25 bg-white px-3 py-1.5 text-xs font-semibold text-[#001c48] shadow-sm">
+                <span className="relative h-4 w-4 shrink-0 overflow-hidden rounded-xs bg-slate-100">
+                  {content.seo.faviconUrl || content.brand.logoUrl ? (
+                    <CmsImage
+                      src={content.seo.faviconUrl || content.brand.logoUrl}
+                      alt="Favicon"
+                      fill
+                      sizes="16px"
+                      className="object-contain"
+                    />
+                  ) : null}
+                </span>
+                <span className="truncate">{content.seo.pageTitle}</span>
+              </div>
+              <p className="mt-1.5 line-clamp-1 text-[11px] text-white/75">
+                {content.seo.metaDescription}
+              </p>
+            </button>
           </div>
         </div>
       </div>

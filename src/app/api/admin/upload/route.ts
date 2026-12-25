@@ -12,6 +12,8 @@ const ALLOWED_TYPES: Record<string, string> = {
   "image/webp": "webp",
   "image/gif": "gif",
   "image/avif": "avif",
+  "image/x-icon": "ico",
+  "image/vnd.microsoft.icon": "ico",
 };
 
 const MAX_UPLOAD_BYTES = 3 * 1024 * 1024; // 3 MB
@@ -47,10 +49,12 @@ export async function POST(request: Request) {
   }
 
   const mimeType = file.type.toLowerCase();
-  const ext = ALLOWED_TYPES[mimeType];
+  const ext =
+    ALLOWED_TYPES[mimeType] ??
+    (file.name.toLowerCase().endsWith(".ico") ? "ico" : undefined);
   if (!ext) {
     return NextResponse.json(
-      { error: "Chỉ hỗ trợ ảnh định dạng PNG, JPG, WebP, GIF hoặc AVIF." },
+      { error: "Chỉ hỗ trợ ảnh định dạng PNG, JPG, WebP, GIF, AVIF hoặc ICO." },
       { status: 400 }
     );
   }

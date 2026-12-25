@@ -453,6 +453,24 @@ export default function AdminStudio({
 
           <button
             type="button"
+            onClick={() => {
+              setActiveSlideId("contact-brand");
+              setSelectedTarget({ kind: "site-seo" });
+              setMobileInspectorOpen(true);
+            }}
+            className="hidden h-8 items-center gap-1.5 rounded-lg border border-[#dce7f2] bg-white px-3 text-xs font-semibold text-[#001c48] hover:bg-[#f4faff] lg:inline-flex"
+            title="Cập nhật tiêu đề trang & biểu tượng favicon"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3.5 w-3.5 text-[#006ba8]">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            <span>Tiêu đề &amp; Favicon</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setLeadsOpen(true)}
             className="hidden h-8 items-center gap-1.5 rounded-lg border border-[#dce7f2] bg-white px-3 text-xs font-semibold text-[#001c48] hover:bg-[#f4faff] lg:inline-flex"
           >
@@ -496,6 +514,18 @@ export default function AdminStudio({
                   className="block w-full px-3.5 py-2 text-left text-xs font-medium text-[#001c48] hover:bg-[#f4faff] md:hidden"
                 >
                   Xem trước toàn trang
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreMenuOpen(false);
+                    setActiveSlideId("contact-brand");
+                    setSelectedTarget({ kind: "site-seo" });
+                    setMobileInspectorOpen(true);
+                  }}
+                  className="block w-full px-3.5 py-2 text-left text-xs font-medium text-[#001c48] hover:bg-[#f4faff] lg:hidden"
+                >
+                  Tiêu đề &amp; Favicon
                 </button>
                 <button
                   type="button"

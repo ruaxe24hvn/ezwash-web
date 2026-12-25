@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { getSiteContent } from "@/lib/content-loader";
+import { isSafeUrl } from "@/lib/content-schema";
 import { SITE_CONFIG } from "@/lib/site-config";
 import "./globals.css";
 
@@ -9,57 +11,66 @@ const inter = Inter({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_CONFIG.siteUrl),
-  title: {
-    default:
-      "EZ Wash — Hệ Sinh Thái Rửa Xe 24h, Giặt Sấy Tự Động & Sản Phẩm Tẩy Rửa",
-    template: "%s | EZ Wash",
-  },
-  description:
-    "Công ty TNHH EZ Wash (MST 0319797485) phát triển hệ sinh thái vận hành tự động 24/7: hệ thống quản lý và điểm Rửa xe 24h, hệ thống Giặt sấy tự động, nước rửa và nước giặt tối ưu hiệu quả kinh tế.",
-  alternates: {
-    canonical: "/",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getSiteContent();
+  const { seo, brand, hero } = content;
+  const siteUrl = isSafeUrl(brand.siteUrl) ? brand.siteUrl : SITE_CONFIG.siteUrl;
+  const faviconUrl =
+    seo.faviconUrl.trim() || brand.logoUrl.trim() || SITE_CONFIG.images.logo;
+  const titleDefault = seo.pageTitle.trim() || SITE_CONFIG.brandName;
+  const titleTemplate = seo.titleTemplate.trim() || `%s | ${brand.brandName}`;
+  const description = seo.metaDescription.trim() || SITE_CONFIG.description;
+  const ogImage = hero.heroImage.trim() || SITE_CONFIG.images.stationHero;
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: titleDefault,
+      template: titleTemplate,
+    },
+    description,
+    alternates: {
+      canonical: "/",
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  openGraph: {
-    type: "website",
-    locale: "vi_VN",
-    url: SITE_CONFIG.siteUrl,
-    siteName: SITE_CONFIG.brandName,
-    title: "EZ Wash — Clean Fast. Shine Last. | Rửa Xe 24h, Giặt Sấy & Tẩy Rửa",
-    description:
-      "Hệ sinh thái làm sạch tự động 24/7 tối ưu vận hành, kinh doanh và hiệu quả kinh tế của Công ty TNHH EZ Wash.",
-    images: [
-      {
-        url: SITE_CONFIG.images.stationHero,
-        width: 1200,
-        height: 630,
-        alt: "Hệ sinh thái EZ Wash và điểm Rửa xe 24h tự phục vụ",
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
       },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "EZ Wash — Clean Fast. Shine Last.",
-    description:
-      "Hệ sinh thái Rửa xe 24h, Giặt sấy tự động và sản phẩm Tẩy rửa, Nước rửa, Nước giặt.",
-    images: [SITE_CONFIG.images.stationHero],
-  },
-  icons: {
-    icon: SITE_CONFIG.images.logo,
-    apple: SITE_CONFIG.images.logo,
-  },
-};
+    },
+    openGraph: {
+      type: "website",
+      locale: "vi_VN",
+      url: siteUrl,
+      siteName: brand.brandName,
+      title: titleDefault,
+      description,
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: hero.heroImageAlt || titleDefault,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: titleDefault,
+      description,
+      images: [ogImage],
+    },
+    icons: {
+      icon: faviconUrl,
+      shortcut: faviconUrl,
+      apple: faviconUrl,
+    },
+  };
+}
 
 export default function RootLayout({
   children,

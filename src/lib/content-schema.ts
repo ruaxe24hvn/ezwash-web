@@ -197,6 +197,12 @@ export interface SiteContent {
     ecosystemFooterItems: FooterEcosystemItem[];
     socials: SocialItem[];
   };
+  seo: {
+    pageTitle: string;
+    titleTemplate: string;
+    metaDescription: string;
+    faviconUrl: string;
+  };
 }
 
 export interface DerivedContactLinks {
@@ -247,7 +253,7 @@ export function isSafeUrl(url: string): boolean {
 }
 
 const SAFE_DATA_IMAGE_REGEX =
-  /^data:image\/(png|jpeg|jpg|webp|gif|avif);base64,[A-Za-z0-9+/=]+$/i;
+  /^data:image\/(png|jpeg|jpg|webp|gif|avif|x-icon|vnd\.microsoft\.icon);base64,[A-Za-z0-9+/=]+$/i;
 
 export function isSafeImageUrl(url: string): boolean {
   const trimmed = url.trim();
@@ -691,6 +697,27 @@ export function mergeWithDefaultContent(
       ecosystemFooterItems,
       socials,
     },
+    seo: {
+      pageTitle: asString(
+        isPlainObject(input.seo) ? input.seo.pageTitle : undefined,
+        defaults.seo.pageTitle
+      ),
+      titleTemplate: asString(
+        isPlainObject(input.seo) ? input.seo.titleTemplate : undefined,
+        defaults.seo.titleTemplate
+      ),
+      metaDescription: asString(
+        isPlainObject(input.seo) ? input.seo.metaDescription : undefined,
+        defaults.seo.metaDescription
+      ),
+      faviconUrl:
+        isPlainObject(input.seo) &&
+        typeof input.seo.faviconUrl === "string" &&
+        (input.seo.faviconUrl.trim() === "" ||
+          isSafeImageUrl(input.seo.faviconUrl))
+          ? input.seo.faviconUrl.trim()
+          : defaults.seo.faviconUrl,
+    },
   };
 }
 
@@ -762,10 +789,23 @@ export function validateSiteContent(
     if (err) return { valid: false, error: err };
   }
 
+  const seo = isPlainObject(input.seo) ? input.seo : null;
+  if (seo) {
+    const err = checkImage(seo.faviconUrl, "Favicon trang web");
+    if (err) return { valid: false, error: err };
+  }
+
   const merged = mergeWithDefaultContent(input, defaults);
 
   if (!merged.hero.headline.trim()) {
     return { valid: false, error: "Tiêu đề chính (Hero) không được để trống." };
+  }
+
+  if (!merged.seo.pageTitle.trim()) {
+    return {
+      valid: false,
+      error: "Tiêu đề trang (Title) không được để trống.",
+    };
   }
 
   if (merged.ecosystem.mainCard.tabs.length === 0) {

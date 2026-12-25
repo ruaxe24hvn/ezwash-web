@@ -122,7 +122,8 @@ export type SelectionTarget =
   | { kind: "brand-identity" }
   | { kind: "brand-nav" }
   | { kind: "brand-footer-ecosystem" }
-  | { kind: "brand-socials" };
+  | { kind: "brand-socials" }
+  | { kind: "site-seo" };
 
 export function selectionMatches(
   a: SelectionTarget | null,
@@ -196,6 +197,8 @@ export function getSelectionLabel(target: SelectionTarget): string {
       return "Khối Hệ sinh thái Footer";
     case "brand-socials":
       return "Liên kết mạng xã hội";
+    case "site-seo":
+      return "Tiêu đề trang & Favicon";
   }
 }
 

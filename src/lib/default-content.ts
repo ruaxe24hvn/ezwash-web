@@ -385,4 +385,12 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       href: s.href,
     })),
   },
+  seo: {
+    pageTitle:
+      "EZ Wash — Hệ Sinh Thái Rửa Xe 24h, Giặt Sấy Tự Động & Sản Phẩm Tẩy Rửa",
+    titleTemplate: "%s | EZ Wash",
+    metaDescription:
+      "Công ty TNHH EZ Wash (MST 0319797485) phát triển hệ sinh thái vận hành tự động 24/7: hệ thống quản lý và điểm Rửa xe 24h, hệ thống Giặt sấy tự động, nước rửa và nước giặt tối ưu hiệu quả kinh tế.",
+    faviconUrl: SITE_CONFIG.images.logo,
+  },
 };

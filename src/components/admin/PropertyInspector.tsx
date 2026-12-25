@@ -1,5 +1,6 @@
 "use client";
 
+import CmsImage from "@/components/CmsImage";
 import type { EcosystemIcon, SectionId, SiteContent } from "@/lib/content-schema";
 import ImagePickerControl from "./ImagePickerControl";
 import {
@@ -179,6 +180,7 @@ export default function PropertyInspector({
                       })),
                     ]
                   : [
+                      { label: "Tiêu đề trang & Favicon", target: { kind: "site-seo" } },
                       { label: "Tiêu đề khối Liên hệ", target: { kind: "contact-header" } },
                       { label: "Hotline / Zalo / Email / Maps", target: { kind: "contact-channels" } },
                       { label: "Biểu mẫu đăng ký tư vấn", target: { kind: "contact-form" } },
@@ -2188,6 +2190,117 @@ export default function PropertyInspector({
             ))}
           </div>
         );
+
+      case "site-seo": {
+        const activeFavicon =
+          content.seo.faviconUrl.trim() || content.brand.logoUrl;
+        const titleLen = content.seo.pageTitle.trim().length;
+        const descLen = content.seo.metaDescription.trim().length;
+        const displayHost = content.brand.siteUrl
+          .replace(/^https?:\/\//, "")
+          .replace(/\/.*$/, "");
+
+        return (
+          <div className="space-y-4">
+            {/* Live mini browser tab & search snippet preview */}
+            <div className="rounded-xl border border-[#dce7f2] bg-[#f4faff] p-3">
+              <p className="mb-2 text-[10px] font-bold tracking-wider text-[#006ba8] uppercase">
+                Xem trước tab trình duyệt
+              </p>
+              <div className="rounded-lg border border-[#dce7f2] bg-[#e9eff6] px-2 pt-2">
+                <div className="inline-flex max-w-full items-center gap-2 rounded-t-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#001c48] shadow-2xs">
+                  <span className="relative h-4 w-4 shrink-0 overflow-hidden rounded-xs bg-slate-50">
+                    {activeFavicon ? (
+                      <CmsImage
+                        src={activeFavicon}
+                        alt="Favicon preview"
+                        width={16}
+                        height={16}
+                        className="h-4 w-4 object-contain"
+                      />
+                    ) : null}
+                  </span>
+                  <span className="truncate">
+                    {content.seo.pageTitle || "Chưa có tiêu đề trang"}
+                  </span>
+                </div>
+                <div className="truncate bg-white px-2.5 py-1 text-[10px] text-[#3b5272]">
+                  {displayHost || "ezwash.vn"}
+                </div>
+              </div>
+            </div>
+
+            <Field
+              label={`Tiêu đề trang (Page Title) · ${titleLen}/60 ký tự`}
+              hint="Hiển thị trên tab trình duyệt, bookmark và kết quả tìm kiếm Google."
+            >
+              <textarea
+                rows={2}
+                value={content.seo.pageTitle}
+                onChange={(e) =>
+                  onUpdateContent((d) => ({
+                    ...d,
+                    seo: { ...d.seo, pageTitle: e.target.value },
+                  }))
+                }
+                placeholder="VD: EZ Wash — Hệ Sinh Thái Làm Sạch Tự Động 24/7"
+                className={TEXTAREA_CLASS}
+              />
+            </Field>
+
+            <Field
+              label="Mẫu tiêu đề trang con"
+              hint="Dùng %s làm vị trí tên trang con (VD: %s | EZ Wash)."
+            >
+              <input
+                type="text"
+                value={content.seo.titleTemplate}
+                onChange={(e) =>
+                  onUpdateContent((d) => ({
+                    ...d,
+                    seo: { ...d.seo, titleTemplate: e.target.value },
+                  }))
+                }
+                placeholder="%s | EZ Wash"
+                className={INPUT_CLASS}
+              />
+            </Field>
+
+            <Field
+              label={`Mô tả SEO (Meta Description) · ${descLen}/160 ký tự`}
+              hint="Đoạn mô tả ngắn hiển thị khi chia sẻ link và trên Google."
+            >
+              <textarea
+                rows={4}
+                value={content.seo.metaDescription}
+                onChange={(e) =>
+                  onUpdateContent((d) => ({
+                    ...d,
+                    seo: { ...d.seo, metaDescription: e.target.value },
+                  }))
+                }
+                placeholder="Mô tả ngắn gọn về website..."
+                className={TEXTAREA_CLASS}
+              />
+            </Field>
+
+            <ImagePickerControl
+              label="Favicon (Biểu tượng tab trình duyệt)"
+              imageUrl={content.seo.faviconUrl}
+              allowEmpty
+              acceptIco
+              previewMode="icon"
+              emptyResetLabel="Dùng logo thương hiệu"
+              onImageUrlChange={(url) =>
+                onUpdateContent((d) => ({
+                  ...d,
+                  seo: { ...d.seo, faviconUrl: url },
+                }))
+              }
+            />
+          </div>
+        );
+      }
     }
   }
 
