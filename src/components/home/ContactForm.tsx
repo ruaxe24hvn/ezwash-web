@@ -1,20 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-
-const INTEREST_OPTIONS = [
-  "Rửa xe 24h",
-  "Hệ thống Giặt sấy tự động EZ Wash",
-  "Sản phẩm Tẩy rửa, Nước rửa & Nước giặt",
-  "Hợp tác mở chuỗi",
-] as const;
-
-type InterestOption = (typeof INTEREST_OPTIONS)[number];
+import { DEFAULT_SITE_CONTENT } from "@/lib/default-content";
 
 interface FormState {
   fullName: string;
   phone: string;
-  interest: InterestOption;
+  interest: string;
   note: string;
 }
 
@@ -26,14 +18,10 @@ interface FormErrors {
 interface ContactFormProps {
   zaloHref: string;
   hotlineDisplay: string;
+  title?: string;
+  description?: string;
+  interestOptions?: readonly string[];
 }
-
-const INITIAL_FORM_STATE: FormState = {
-  fullName: "",
-  phone: "",
-  interest: INTEREST_OPTIONS[0],
-  note: "",
-};
 
 interface LeadsApiResponse {
   message?: string;
@@ -56,12 +44,29 @@ interface LeadsApiResponse {
 export default function ContactForm({
   zaloHref,
   hotlineDisplay,
+  title = DEFAULT_SITE_CONTENT.contact.formTitle,
+  description = DEFAULT_SITE_CONTENT.contact.formDescription,
+  interestOptions = DEFAULT_SITE_CONTENT.contact.interestOptions,
 }: ContactFormProps) {
-  const [formState, setFormState] = useState<FormState>(INITIAL_FORM_STATE);
+  const safeOptions =
+    interestOptions.length > 0
+      ? interestOptions
+      : DEFAULT_SITE_CONTENT.contact.interestOptions;
+
+  const [formState, setFormState] = useState<FormState>({
+    fullName: "",
+    phone: "",
+    interest: safeOptions[0],
+    note: "",
+  });
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedData, setSubmittedData] = useState<FormState | null>(null);
+
+  const selectedInterest = safeOptions.includes(formState.interest)
+    ? formState.interest
+    : safeOptions[0];
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -106,7 +111,7 @@ export default function ContactForm({
         body: JSON.stringify({
           full_name: trimmedName,
           phone: trimmedPhone,
-          interest: formState.interest,
+          interest: selectedInterest,
           note: trimmedNote || null,
           source: "ezwash_home",
         }),
@@ -130,17 +135,10 @@ export default function ContactForm({
         return;
       }
 
-      const savedInterest = payload?.data?.interest;
-      const resolvedInterest = INTEREST_OPTIONS.includes(
-        savedInterest as InterestOption
-      )
-        ? (savedInterest as InterestOption)
-        : formState.interest;
-
       setSubmittedData({
         fullName: payload?.data?.full_name ?? trimmedName,
         phone: payload?.data?.phone ?? trimmedPhone,
-        interest: resolvedInterest,
+        interest: payload?.data?.interest ?? selectedInterest,
         note: payload?.data?.note ?? trimmedNote,
       });
     } catch {
@@ -153,7 +151,12 @@ export default function ContactForm({
   }
 
   function handleReset() {
-    setFormState(INITIAL_FORM_STATE);
+    setFormState({
+      fullName: "",
+      phone: "",
+      interest: safeOptions[0],
+      note: "",
+    });
     setErrors({});
     setSubmitError(null);
     setIsSubmitting(false);
@@ -182,7 +185,12 @@ export default function ContactForm({
           Đã ghi nhận yêu cầu tư vấn
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-          Cảm ơn <span className="font-semibold text-ez-navy">{submittedData.fullName}</span>. EZ Wash đã tiếp nhận thông tin quan tâm và sẽ liên hệ lại sớm nhất. Để được trao đổi ngay, anh/chị có thể nhắn Zalo hoặc gọi hotline.
+          Cảm ơn{" "}
+          <span className="font-semibold text-ez-navy">
+            {submittedData.fullName}
+          </span>
+          . EZ Wash đã tiếp nhận thông tin quan tâm và sẽ liên hệ lại sớm nhất.
+          Để được trao đổi ngay, anh/chị có thể nhắn Zalo hoặc gọi hotline.
         </p>
 
         <dl className="mt-6 space-y-2.5 rounded-2xl border border-border-subtle bg-surface-muted p-4 text-sm">
@@ -204,7 +212,7 @@ export default function ContactForm({
           </div>
           {submittedData.note ? (
             <div className="flex flex-col gap-0.5 border-t border-border-subtle pt-2.5">
-              <dt className="text-text-secondary">Ghi chú khu vực & quy mô:</dt>
+              <dt className="text-text-secondary">Ghi chú khu vực &amp; quy mô:</dt>
               <dd className="font-medium text-ez-navy">{submittedData.note}</dd>
             </div>
           ) : null}
@@ -238,10 +246,10 @@ export default function ContactForm({
       className="rounded-3xl border border-white/80 bg-white/92 p-6 text-ez-navy shadow-[0_20px_50px_rgba(0,18,48,0.32)] backdrop-blur-xl sm:p-8"
     >
       <h3 className="text-xl font-extrabold tracking-tight text-ez-navy sm:text-2xl">
-        Đăng ký tư vấn mô hình
+        {title}
       </h3>
       <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
-        Để lại thông tin để đội ngũ EZ Wash tư vấn bài toán vận hành và hợp tác phù hợp.
+        {description}
       </p>
 
       <div className="mt-6 space-y-4">
@@ -344,11 +352,11 @@ export default function ContactForm({
             id="contact-interest"
             name="interest"
             disabled={isSubmitting}
-            value={formState.interest}
+            value={selectedInterest}
             onChange={(event) => {
               setFormState((prev) => ({
                 ...prev,
-                interest: event.target.value as InterestOption,
+                interest: event.target.value,
               }));
               if (submitError) {
                 setSubmitError(null);
@@ -356,7 +364,7 @@ export default function ContactForm({
             }}
             className="mt-1.5 block h-11 w-full rounded-xl border border-border-subtle bg-surface-muted/50 px-3.5 text-sm text-ez-navy transition-colors focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-ez-primary disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {INTEREST_OPTIONS.map((option) => (
+            {safeOptions.map((option) => (
               <option key={option} value={option}>
                 {option}
               </option>

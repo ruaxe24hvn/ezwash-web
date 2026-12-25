@@ -1,45 +1,30 @@
 "use client";
 
 import { useState } from "react";
-
-interface CarWashTabItem {
-  id: "control" | "network";
-  label: string;
-  body: string;
-  highlights: readonly string[];
-}
-
-const CAR_WASH_TABS: readonly CarWashTabItem[] = [
-  {
-    id: "control",
-    label: "Quản lý & Điều khiển",
-    body: "Kích hoạt rửa tự động theo gói thời gian, đối soát doanh thu minh bạch theo từng lượt, theo dõi trạng thái vận hành từ xa và giảm thất thoát tiền mặt.",
-    highlights: [
-      "Kích hoạt theo gói thời gian",
-      "Đối soát minh bạch từng lượt",
-      "Giám sát từ xa, giảm thất thoát",
-    ],
-  },
-  {
-    id: "network",
-    label: "Hệ thống điểm rửa xe",
-    body: "Chuẩn hóa quy trình đón khách tự phục vụ nhanh gọn cho ô tô và xe máy, tối ưu lưu lượng giờ cao điểm lẫn khung giờ đêm.",
-    highlights: [
-      "Phục vụ ô tô & xe máy",
-      "Quy trình tự phục vụ nhanh gọn",
-      "Tối ưu giờ cao điểm & khung đêm",
-    ],
-  },
-];
+import { isSafeUrl, type CarWashTabItem } from "@/lib/content-schema";
+import { DEFAULT_SITE_CONTENT } from "@/lib/default-content";
 
 interface CarWashTabsProps {
-  carWashUrl: string;
+  carWashUrl?: string;
+  ctaLabel?: string;
+  ctaNote?: string;
+  tabs?: readonly CarWashTabItem[];
 }
 
-export default function CarWashTabs({ carWashUrl }: CarWashTabsProps) {
-  const [activeTabId, setActiveTabId] = useState<CarWashTabItem["id"]>("control");
+export default function CarWashTabs({
+  carWashUrl = DEFAULT_SITE_CONTENT.ecosystem.mainCard.ctaUrl,
+  ctaLabel = DEFAULT_SITE_CONTENT.ecosystem.mainCard.ctaLabel,
+  ctaNote = DEFAULT_SITE_CONTENT.ecosystem.mainCard.ctaNote,
+  tabs = DEFAULT_SITE_CONTENT.ecosystem.mainCard.tabs,
+}: CarWashTabsProps) {
+  const safeTabs =
+    tabs.length > 0 ? tabs : DEFAULT_SITE_CONTENT.ecosystem.mainCard.tabs;
+  const [activeTabId, setActiveTabId] = useState<string>(safeTabs[0].id);
   const activeTab =
-    CAR_WASH_TABS.find((tab) => tab.id === activeTabId) ?? CAR_WASH_TABS[0];
+    safeTabs.find((tab) => tab.id === activeTabId) ?? safeTabs[0];
+  const safeUrl = isSafeUrl(carWashUrl)
+    ? carWashUrl
+    : DEFAULT_SITE_CONTENT.ecosystem.mainCard.ctaUrl;
 
   return (
     <div className="mt-6">
@@ -48,7 +33,7 @@ export default function CarWashTabs({ carWashUrl }: CarWashTabsProps) {
         aria-label="Khía cạnh vận hành Rửa xe 24h"
         className="inline-flex w-full flex-wrap gap-2 rounded-2xl border border-white/80 bg-sky-50/75 p-1.5 backdrop-blur-md sm:w-auto"
       >
-        {CAR_WASH_TABS.map((tab) => {
+        {safeTabs.map((tab) => {
           const isActive = tab.id === activeTab.id;
           return (
             <button
@@ -82,9 +67,9 @@ export default function CarWashTabs({ carWashUrl }: CarWashTabsProps) {
         </p>
 
         <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {activeTab.highlights.map((item) => (
+          {activeTab.highlights.map((item, idx) => (
             <li
-              key={item}
+              key={`${activeTab.id}-hl-${idx}`}
               className="flex items-center gap-2.5 rounded-xl border border-ez-ice/90 bg-white/85 px-3.5 py-2.5 text-sm font-medium text-ez-navy"
             >
               <svg
@@ -106,12 +91,12 @@ export default function CarWashTabs({ carWashUrl }: CarWashTabsProps) {
 
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <a
-            href={carWashUrl}
+            href={safeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-11 items-center gap-2 rounded-full bg-ez-primary px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ez-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
           >
-            <span>Tìm hiểu Rửa xe 24h</span>
+            <span>{ctaLabel}</span>
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -126,9 +111,11 @@ export default function CarWashTabs({ carWashUrl }: CarWashTabsProps) {
               <path d="M7 7h10v10" />
             </svg>
           </a>
-          <span className="text-xs font-medium text-text-secondary">
-            Mở trang thông tin chuyên biệt của Rửa xe 24h (ruaxe24h.vn)
-          </span>
+          {ctaNote ? (
+            <span className="text-xs font-medium text-text-secondary">
+              {ctaNote}
+            </span>
+          ) : null}
         </div>
       </div>
     </div>

@@ -1,74 +1,26 @@
 "use client";
 
 import { useState } from "react";
+import type { ProcessStepItem } from "@/lib/content-schema";
+import { DEFAULT_SITE_CONTENT } from "@/lib/default-content";
 
-interface ProcessStepItem {
-  step: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  deliverables: readonly string[];
-  outcome: string;
+interface CooperationProcessProps {
+  steps?: readonly ProcessStepItem[];
+  panelSubtitle?: string;
+  ctaLabel?: string;
 }
 
-const PROCESS_STEPS: readonly ProcessStepItem[] = [
-  {
-    step: "01",
-    title: "Đánh giá điểm bán & Bài toán kinh tế",
-    subtitle: "Khảo sát thực địa & hoạch định hiệu quả đầu tư",
-    description:
-      "Đội ngũ EZ Wash cùng nhà đầu tư phân tích vị trí, lưu lượng cư dân, luồng phương tiện và khả năng khai thác 24/7 để chọn đúng mô hình Rửa xe 24h hoặc Hệ thống Giặt sấy tự động EZ Wash.",
-    deliverables: [
-      "Khảo sát tiềm năng khu vực và nhu cầu thực tế quanh điểm bán",
-      "Đề xuất quy mô mặt bằng và cơ cấu dịch vụ phù hợp ngân sách",
-      "Dự toán chi phí đầu tư, định mức vận hành và kịch bản hoàn vốn",
-    ],
-    outcome: "Xác định rõ phương án kinh doanh khả thi trước khi triển khai đầu tư.",
-  },
-  {
-    step: "02",
-    title: "Thiết kế mô hình & Hệ thống điều khiển",
-    subtitle: "Tối ưu trải nghiệm tự phục vụ & kiểm soát dòng tiền",
-    description:
-      "Thiết kế bố trí khoang rửa, khu vực giặt sấy, luồng xe ra vào thoáng gọn và cấu hình nền tảng quản lý, kích hoạt tự động theo gói thời gian để giảm tối đa sự phụ thuộc vào nhân công.",
-    deliverables: [
-      "Sơ đồ mặt bằng khoang dịch vụ và lối di chuyển dễ quan sát",
-      "Cấu hình quy trình tự phục vụ rõ ràng cho khách ô tô, xe máy và hộ gia đình",
-      "Thiết lập hệ thống quản lý, điều khiển và đối soát doanh thu từng lượt",
-    ],
-    outcome: "Có bản thiết kế đồng bộ, vận hành trơn tru cả giờ cao điểm lẫn ban đêm.",
-  },
-  {
-    step: "03",
-    title: "Lắp đặt, đồng bộ & Cung ứng hóa chất",
-    subtitle: "Triển khai trọn gói & bàn giao quy trình chuẩn",
-    description:
-      "Thực hiện lắp đặt, đồng bộ nền tảng điều khiển 24/7 và thiết lập định mức sử dụng cho dòng tẩy rửa, nước rửa xe, nước giặt chuyên dụng EZ Wash nhằm giữ chất lượng làm sạch ổn định và kiểm soát chi phí.",
-    deliverables: [
-      "Lắp đặt thiết bị và kiểm tra chạy thử đồng bộ toàn hệ thống",
-      "Bàn giao bảng hướng dẫn định mức nước rửa, nước giặt theo từng lượt",
-      "Chuyển giao cách theo dõi trạng thái vận hành và báo cáo từ xa",
-    ],
-    outcome: "Điểm bán sẵn sàng đón khách ngay với chi phí tiêu hao minh bạch.",
-  },
-  {
-    step: "04",
-    title: "Khai trương, quản trị doanh thu & Mở rộng",
-    subtitle: "Đồng hành sau khai trương & sẵn sàng nhân bản chuỗi",
-    description:
-      "EZ Wash đồng hành cùng điểm bán theo dõi dữ liệu vận hành thực tế, tối ưu khung giờ thấp điểm – cao điểm và chuẩn hóa hồ sơ mô hình để nhà đầu tư thuận lợi mở rộng thêm điểm mới.",
-    deliverables: [
-      "Hỗ trợ vận hành giai đoạn đầu và xử lý nhanh các tình huống thực tế",
-      "Rà soát định kỳ doanh thu, tần suất lượt dùng và tiêu hao hóa chất",
-      "Đóng gói tiêu chuẩn trải nghiệm để nhân bản điểm mới hiệu quả",
-    ],
-    outcome: "Duy trì dòng tiền ổn định và nền tảng vững chắc cho chiến lược mở chuỗi.",
-  },
-];
-
-export default function CooperationProcess() {
+export default function CooperationProcess({
+  steps = DEFAULT_SITE_CONTENT.process.steps,
+  panelSubtitle = DEFAULT_SITE_CONTENT.process.panelSubtitle,
+  ctaLabel = DEFAULT_SITE_CONTENT.process.ctaLabel,
+}: CooperationProcessProps) {
+  const safeSteps =
+    steps.length > 0 ? steps : DEFAULT_SITE_CONTENT.process.steps;
   const [activeIndex, setActiveIndex] = useState(0);
-  const currentStep = PROCESS_STEPS[activeIndex] ?? PROCESS_STEPS[0];
+  const clampedIndex = Math.min(activeIndex, safeSteps.length - 1);
+  const currentStep = safeSteps[clampedIndex] ?? safeSteps[0];
+  const totalStepsFormatted = String(safeSteps.length).padStart(2, "0");
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
@@ -77,11 +29,11 @@ export default function CooperationProcess() {
         aria-label="Các bước quy trình hợp tác EZ Wash"
         className="flex flex-col gap-3.5 lg:col-span-5"
       >
-        {PROCESS_STEPS.map((item, index) => {
-          const isActive = index === activeIndex;
+        {safeSteps.map((item, index) => {
+          const isActive = index === clampedIndex;
           return (
             <button
-              key={item.step}
+              key={item.id}
               id={`process-tab-${item.step}`}
               type="button"
               role="tab"
@@ -129,10 +81,10 @@ export default function CooperationProcess() {
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="inline-flex items-center rounded-full bg-ez-navy px-3.5 py-1 text-xs font-semibold tracking-wider text-white uppercase">
-                Bước {currentStep.step} / 04
+                Bước {currentStep.step} / {totalStepsFormatted}
               </span>
               <span className="text-xs font-medium text-text-secondary">
-                Quy trình triển khai EZ Wash
+                {panelSubtitle}
               </span>
             </div>
 
@@ -148,9 +100,9 @@ export default function CooperationProcess() {
                 Hạng mục chính
               </h4>
               <ul className="mt-3 space-y-3">
-                {currentStep.deliverables.map((deliverable) => (
+                {currentStep.deliverables.map((deliverable, idx) => (
                   <li
-                    key={deliverable}
+                    key={`${currentStep.id}-del-${idx}`}
                     className="flex items-start gap-3 rounded-xl border border-white/85 bg-white/75 p-3.5 text-sm leading-relaxed text-ez-navy backdrop-blur-sm"
                   >
                     <svg
@@ -187,7 +139,7 @@ export default function CooperationProcess() {
                 href="#lien-he"
                 className="inline-flex h-11 items-center gap-2 rounded-full bg-ez-primary px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ez-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
               >
-                <span>Nhận tư vấn cho bước này</span>
+                <span>{ctaLabel}</span>
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -204,14 +156,14 @@ export default function CooperationProcess() {
               </a>
 
               <div className="flex items-center gap-2">
-                {PROCESS_STEPS.map((dot, idx) => (
+                {safeSteps.map((dot, idx) => (
                   <button
-                    key={dot.step}
+                    key={dot.id}
                     type="button"
                     aria-label={`Chuyển đến Bước ${dot.step}`}
                     onClick={() => setActiveIndex(idx)}
                     className={`relative h-2.5 rounded-full transition-all before:absolute before:-inset-2 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary ${
-                      idx === activeIndex
+                      idx === clampedIndex
                         ? "w-7 bg-ez-primary"
                         : "w-2.5 bg-ez-sky/70 hover:bg-ez-primary/70"
                     }`}

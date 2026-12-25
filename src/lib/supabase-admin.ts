@@ -30,6 +30,27 @@ export type LeadUpdate = {
   created_at?: string;
 };
 
+export type SiteContentRow = {
+  key: string;
+  content: Record<string, unknown>;
+  version: number;
+  updated_at: string;
+};
+
+export type SiteContentInsert = {
+  key: string;
+  content: Record<string, unknown>;
+  version?: number;
+  updated_at?: string;
+};
+
+export type SiteContentUpdate = {
+  key?: string;
+  content?: Record<string, unknown>;
+  version?: number;
+  updated_at?: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -37,6 +58,12 @@ export type Database = {
         Row: LeadRow;
         Insert: LeadInsert;
         Update: LeadUpdate;
+        Relationships: [];
+      };
+      site_content: {
+        Row: SiteContentRow;
+        Insert: SiteContentInsert;
+        Update: SiteContentUpdate;
         Relationships: [];
       };
     };
@@ -56,6 +83,16 @@ export type Database = {
 };
 
 let supabaseAdminClient: SupabaseClient<Database> | null = null;
+
+/**
+ * Returns true if the server-side Supabase environment variables are present.
+ */
+export function isSupabaseConfigured(): boolean {
+  const supabaseUrl =
+    process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return Boolean(supabaseUrl && serviceRoleKey);
+}
 
 /**
  * Returns a server-only Supabase admin client using SUPABASE_SERVICE_ROLE_KEY.

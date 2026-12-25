@@ -1,13 +1,30 @@
-import Image from "next/image";
 import Link from "next/link";
-import { isValidImageUrl, SITE_CONFIG } from "@/lib/site-config";
+import CmsImage from "@/components/CmsImage";
+import {
+  deriveContactLinks,
+  isSafeImageUrl,
+  isSafeUrl,
+  type SiteContent,
+  type SocialPlatform,
+} from "@/lib/content-schema";
+import { DEFAULT_SITE_CONTENT } from "@/lib/default-content";
 
-function FooterLogo() {
-  if (isValidImageUrl(SITE_CONFIG.images.logo)) {
+function FooterLogo({
+  logoUrl,
+  legalName,
+  brandName,
+  slogan,
+}: {
+  logoUrl: string;
+  legalName: string;
+  brandName: string;
+  slogan: string;
+}) {
+  if (logoUrl && isSafeImageUrl(logoUrl)) {
     return (
-      <Image
-        src={SITE_CONFIG.images.logo}
-        alt="Logo Công ty TNHH EZ Wash"
+      <CmsImage
+        src={logoUrl}
+        alt={`Logo ${legalName}`}
         width={96}
         height={96}
         sizes="80px"
@@ -43,21 +60,17 @@ function FooterLogo() {
       </svg>
       <span className="flex flex-col leading-none">
         <span className="text-[19px] font-extrabold tracking-tight text-ez-navy">
-          EZ <span className="text-ez-primary">Wash</span>
+          {brandName}
         </span>
         <span className="mt-0.5 text-[9.5px] font-semibold tracking-[0.16em] text-text-secondary uppercase">
-          Clean Fast. Shine Last.
+          {slogan}
         </span>
       </span>
     </span>
   );
 }
 
-function SocialIcon({
-  id,
-}: {
-  id: (typeof SITE_CONFIG.socials)[number]["id"];
-}) {
+function SocialIcon({ id }: { id: SocialPlatform }) {
   if (id === "facebook") {
     return (
       <svg
@@ -114,7 +127,18 @@ function ArrowUpRightIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-export default function Footer() {
+interface FooterProps {
+  brand?: SiteContent["brand"];
+}
+
+export default function Footer({
+  brand = DEFAULT_SITE_CONTENT.brand,
+}: FooterProps) {
+  const contactLinks = deriveContactLinks(brand.contact);
+  const mapsUrl = isSafeUrl(brand.contact.googleMapsUrl)
+    ? brand.contact.googleMapsUrl
+    : DEFAULT_SITE_CONTENT.brand.contact.googleMapsUrl;
+
   return (
     <footer className="border-t border-ez-sky/25 bg-gradient-to-b from-[#001230] to-[#001C48] text-white">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
@@ -123,36 +147,35 @@ export default function Footer() {
             <Link
               href="/"
               className="inline-flex items-center rounded-2xl bg-white/95 p-3 shadow-[0_8px_24px_rgba(0,148,232,0.18)] transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
-              aria-label={`Trang chủ ${SITE_CONFIG.brandName}`}
+              aria-label={`Trang chủ ${brand.brandName}`}
             >
-              <FooterLogo />
+              <FooterLogo
+                logoUrl={brand.logoUrl}
+                legalName={brand.legalName}
+                brandName={brand.brandName}
+                slogan={brand.slogan}
+              />
             </Link>
 
             <div className="space-y-2">
               <p className="text-xs font-semibold tracking-[0.2em] text-ez-sky uppercase">
-                {SITE_CONFIG.slogan}
+                {brand.slogan}
               </p>
               <p className="max-w-md text-sm leading-relaxed text-white/75">
-                {SITE_CONFIG.brandName} phát triển hệ sinh thái vệ sinh thông
-                minh gồm {SITE_CONFIG.carWashBranch.name}, hệ thống giặt sấy tự
-                động và các dòng sản phẩm tẩy rửa chuyên dụng.
+                {brand.footerSummary}
               </p>
             </div>
 
             <address className="space-y-2.5 text-sm not-italic text-white/85">
-              <p className="font-semibold text-white">
-                {SITE_CONFIG.legalName}
-              </p>
+              <p className="font-semibold text-white">{brand.legalName}</p>
               <p className="text-white/75">
                 Mã số thuế:{" "}
-                <span className="font-medium text-white">
-                  {SITE_CONFIG.taxId}
-                </span>
+                <span className="font-medium text-white">{brand.taxId}</span>
               </p>
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-0.5">
                 <a
-                  href={SITE_CONFIG.contact.telHref}
+                  href={contactLinks.telHref}
                   className="inline-flex items-center gap-2 text-white/85 transition-colors hover:text-ez-sky focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
                 >
                   <svg
@@ -167,10 +190,10 @@ export default function Footer() {
                   >
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                   </svg>
-                  <span>Hotline / Zalo: {SITE_CONFIG.contact.hotlineDisplay}</span>
+                  <span>Hotline / Zalo: {brand.contact.hotlineDisplay}</span>
                 </a>
                 <a
-                  href={SITE_CONFIG.contact.zaloHref}
+                  href={contactLinks.zaloHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 rounded-full border border-ez-sky/40 bg-ez-primary/15 px-2.5 py-0.5 text-xs font-medium text-ez-ice transition-colors hover:border-ez-sky hover:bg-ez-primary/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
@@ -182,7 +205,7 @@ export default function Footer() {
 
               <div>
                 <a
-                  href={SITE_CONFIG.contact.emailHref}
+                  href={contactLinks.emailHref}
                   className="inline-flex items-center gap-2 text-white/85 transition-colors hover:text-ez-sky focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
                 >
                   <svg
@@ -198,13 +221,13 @@ export default function Footer() {
                     <rect width="20" height="16" x="2" y="4" rx="2" />
                     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                   </svg>
-                  <span>{SITE_CONFIG.contact.email}</span>
+                  <span>{brand.contact.email}</span>
                 </a>
               </div>
 
               <div>
                 <a
-                  href={SITE_CONFIG.contact.googleMapsUrl}
+                  href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 text-ez-sky transition-colors hover:text-ez-ice focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
@@ -234,7 +257,8 @@ export default function Footer() {
               Hệ sinh thái
             </h2>
             <ul className="space-y-3">
-              {SITE_CONFIG.ecosystemItems.map((item) => {
+              {brand.ecosystemFooterItems.map((item) => {
+                const href = isSafeUrl(item.href) ? item.href : "/#he-sinh-thai";
                 const content = (
                   <>
                     <span className="flex items-center gap-1.5 text-sm font-semibold text-white transition-colors group-hover:text-ez-sky">
@@ -250,10 +274,10 @@ export default function Footer() {
                 );
 
                 return (
-                  <li key={item.name}>
+                  <li key={item.id}>
                     {item.external ? (
                       <a
-                        href={item.href}
+                        href={href}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="water-glass-dark group block rounded-xl p-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
@@ -262,7 +286,7 @@ export default function Footer() {
                       </a>
                     ) : (
                       <Link
-                        href={item.href}
+                        href={href}
                         className="water-glass-dark group block rounded-xl p-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
                       >
                         {content}
@@ -276,13 +300,13 @@ export default function Footer() {
 
           <div className="space-y-4 lg:col-span-3">
             <h2 className="text-sm font-semibold tracking-wider text-ez-ice uppercase">
-              Kết nối {SITE_CONFIG.brandName}
+              Kết nối {brand.brandName}
             </h2>
             <ul className="space-y-2.5">
-              {SITE_CONFIG.socials.map((social) => (
+              {brand.socials.map((social) => (
                 <li key={social.id}>
                   <a
-                    href={social.href}
+                    href={isSafeUrl(social.href) ? social.href : "https://ezwash.vn"}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="water-glass-dark group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-white/90 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
@@ -300,7 +324,7 @@ export default function Footer() {
             </ul>
 
             <a
-              href={SITE_CONFIG.contact.zaloHref}
+              href={contactLinks.zaloHref}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ez-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-ez-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
@@ -313,12 +337,22 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/60 sm:flex-row">
           <p>
-            © {SITE_CONFIG.copyrightYear} {SITE_CONFIG.legalName}. Bảo lưu mọi
-            quyền.
+            © {brand.copyrightYear} {brand.legalName}. Bảo lưu mọi quyền.
           </p>
-          <p className="font-medium tracking-[0.16em] text-ez-sky/90 uppercase">
-            {SITE_CONFIG.slogan}
-          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              href="/admin"
+              className="text-white/45 transition-colors hover:text-ez-sky focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-sky"
+            >
+              Quản trị nội dung
+            </Link>
+            <span aria-hidden="true" className="text-white/25">
+              ·
+            </span>
+            <p className="font-medium tracking-[0.16em] text-ez-sky/90 uppercase">
+              {brand.slogan}
+            </p>
+          </div>
         </div>
       </div>
     </footer>

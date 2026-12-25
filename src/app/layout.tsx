@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
 import { SITE_CONFIG } from "@/lib/site-config";
 import "./globals.css";
 
@@ -63,61 +61,6 @@ export const metadata: Metadata = {
   },
 };
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${SITE_CONFIG.siteUrl}/#organization`,
-      name: SITE_CONFIG.legalName,
-      alternateName: SITE_CONFIG.brandName,
-      slogan: SITE_CONFIG.slogan,
-      taxID: SITE_CONFIG.taxId,
-      url: SITE_CONFIG.siteUrl,
-      logo: SITE_CONFIG.images.logo,
-      email: SITE_CONFIG.contact.email,
-      telephone: SITE_CONFIG.contact.telephoneE164,
-      hasMap: SITE_CONFIG.contact.googleMapsUrl,
-      contactPoint: {
-        "@type": "ContactPoint",
-        telephone: SITE_CONFIG.contact.telephoneE164,
-        contactType: "customer service",
-        areaServed: "VN",
-        availableLanguage: "Vietnamese",
-      },
-      sameAs: [...SITE_CONFIG.sameAs],
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${SITE_CONFIG.siteUrl}/#website`,
-      url: SITE_CONFIG.siteUrl,
-      name: SITE_CONFIG.brandName,
-      inLanguage: "vi-VN",
-      publisher: {
-        "@id": `${SITE_CONFIG.siteUrl}/#organization`,
-      },
-    },
-    {
-      "@type": "LocalBusiness",
-      "@id": `${SITE_CONFIG.siteUrl}/#localbusiness`,
-      name: SITE_CONFIG.legalName,
-      url: SITE_CONFIG.siteUrl,
-      telephone: SITE_CONFIG.contact.telephoneE164,
-      email: SITE_CONFIG.contact.email,
-      taxID: SITE_CONFIG.taxId,
-      hasMap: SITE_CONFIG.contact.googleMapsUrl,
-      parentOrganization: {
-        "@id": `${SITE_CONFIG.siteUrl}/#organization`,
-      },
-    },
-  ],
-};
-
-const structuredDataJson = JSON.stringify(structuredData).replace(
-  /</g,
-  "\\u003c"
-);
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -126,15 +69,7 @@ export default function RootLayout({
   return (
     <html lang="vi" className={`${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground antialiased">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: structuredDataJson,
-          }}
-        />
-        <Header />
-        <div className="flex flex-1 flex-col">{children}</div>
-        <Footer />
+        {children}
       </body>
     </html>
   );

@@ -1,16 +1,28 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { isValidImageUrl, SITE_CONFIG } from "@/lib/site-config";
+import CmsImage from "@/components/CmsImage";
+import {
+  deriveContactLinks,
+  isSafeImageUrl,
+  isSafeUrl,
+  type SiteContent,
+} from "@/lib/content-schema";
+import { DEFAULT_SITE_CONTENT } from "@/lib/default-content";
 
-function BrandMark() {
-  if (isValidImageUrl(SITE_CONFIG.images.logo)) {
+function BrandMark({
+  logoUrl,
+  brandName,
+}: {
+  logoUrl: string;
+  brandName: string;
+}) {
+  if (logoUrl && isSafeImageUrl(logoUrl)) {
     return (
-      <Image
-        src={SITE_CONFIG.images.logo}
-        alt="Logo hệ sinh thái EZ Wash"
+      <CmsImage
+        src={logoUrl}
+        alt={`Logo hệ sinh thái ${brandName}`}
         width={144}
         height={144}
         sizes="(max-width: 768px) 56px, (max-width: 1024px) 64px, 72px"
@@ -46,7 +58,7 @@ function BrandMark() {
         />
       </svg>
       <span className="text-2xl font-extrabold tracking-tight text-ez-navy">
-        EZ <span className="text-ez-primary">Wash</span>
+        {brandName}
       </span>
     </span>
   );
@@ -115,9 +127,19 @@ function MenuIcon({ open }: { open: boolean }) {
   );
 }
 
-export default function Header() {
+interface HeaderProps {
+  brand?: SiteContent["brand"];
+}
+
+export default function Header({
+  brand = DEFAULT_SITE_CONTENT.brand,
+}: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string>("");
+  const contactLinks = deriveContactLinks(brand.contact);
+  const branchUrl = isSafeUrl(brand.carWashBranch.url)
+    ? brand.carWashBranch.url
+    : DEFAULT_SITE_CONTENT.brand.carWashBranch.url;
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -133,7 +155,7 @@ export default function Header() {
   }, [mobileMenuOpen]);
 
   useEffect(() => {
-    const sections = SITE_CONFIG.navLinks
+    const sections = brand.navLinks
       .map((item) => {
         const hashIndex = item.href.indexOf("#");
         if (hashIndex === -1) return null;
@@ -142,7 +164,7 @@ export default function Header() {
         return element ? { href: item.href, element } : null;
       })
       .filter(
-        (entry): entry is { href: (typeof SITE_CONFIG.navLinks)[number]["href"]; element: HTMLElement } =>
+        (entry): entry is { href: string; element: HTMLElement } =>
           entry !== null
       );
 
@@ -191,7 +213,7 @@ export default function Header() {
       observer.disconnect();
       window.removeEventListener("scroll", handleScroll);
     };
-  }, []);
+  }, [brand.navLinks]);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-sky-100/80 bg-white/80 shadow-[0_4px_24px_rgba(0,28,72,0.04)] backdrop-blur-xl">
@@ -199,25 +221,25 @@ export default function Header() {
         <Link
           href="/"
           className="flex shrink-0 items-center rounded-lg py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
-          aria-label={`Trang chủ ${SITE_CONFIG.brandName}`}
+          aria-label={`Trang chủ ${brand.brandName}`}
           onClick={() => {
             setMobileMenuOpen(false);
             setActiveHref("");
           }}
         >
-          <BrandMark />
+          <BrandMark logoUrl={brand.logoUrl} brandName={brand.brandName} />
         </Link>
 
         <nav
           aria-label="Điều hướng chính"
           className="hidden items-center rounded-full border border-sky-200/75 bg-sky-50/75 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_8px_24px_rgba(0,148,232,0.08)] backdrop-blur-xl lg:flex lg:gap-1 xl:gap-1.5"
         >
-          {SITE_CONFIG.navLinks.map((item) => {
+          {brand.navLinks.map((item) => {
             const isActive = activeHref === item.href;
             return (
               <Link
-                key={item.href}
-                href={item.href}
+                key={item.id}
+                href={isSafeUrl(item.href) ? item.href : "/"}
                 aria-current={isActive ? "location" : undefined}
                 onClick={() => setActiveHref(item.href)}
                 className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-2 text-[15px] font-semibold transition-all duration-200 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary xl:px-4 xl:py-2.5 xl:text-base ${
@@ -240,33 +262,33 @@ export default function Header() {
 
         <div className="hidden shrink-0 items-center gap-3 md:flex">
           <a
-            href={SITE_CONFIG.contact.telHref}
+            href={contactLinks.telHref}
             className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-ez-sky/80 bg-ez-ice/75 px-4 text-sm font-semibold text-ez-navy transition-all hover:-translate-y-0.5 hover:border-ez-primary hover:bg-ez-ice focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
-            aria-label={`Gọi hotline ${SITE_CONFIG.contact.hotlineDisplay}`}
+            aria-label={`Gọi hotline ${brand.contact.hotlineDisplay}`}
           >
             <PhoneIcon className="h-4 w-4 text-ez-primary-dark" />
-            <span>{SITE_CONFIG.contact.hotlineDisplay}</span>
+            <span>{brand.contact.hotlineDisplay}</span>
           </a>
 
           <a
-            href={SITE_CONFIG.carWashBranch.url}
+            href={branchUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-ez-primary px-5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(0,148,232,0.28)] transition-all hover:-translate-y-0.5 hover:bg-ez-primary-dark hover:shadow-[0_10px_24px_rgba(0,148,232,0.34)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
           >
-            <span>{SITE_CONFIG.carWashBranch.name}</span>
+            <span>{brand.carWashBranch.name}</span>
             <ArrowUpRightIcon className="h-4 w-4" />
           </a>
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
           <a
-            href={SITE_CONFIG.carWashBranch.url}
+            href={branchUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-11 items-center gap-1 whitespace-nowrap rounded-full bg-ez-primary px-4 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(0,148,232,0.26)] transition-colors hover:bg-ez-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary md:hidden"
           >
-            <span>{SITE_CONFIG.carWashBranch.name}</span>
+            <span>{brand.carWashBranch.name}</span>
             <ArrowUpRightIcon className="h-3.5 w-3.5" />
           </a>
 
@@ -290,12 +312,12 @@ export default function Header() {
         >
           <div className="mx-auto max-w-7xl space-y-4 px-4 py-4 sm:px-6">
             <nav aria-label="Điều hướng di động" className="flex flex-col gap-2">
-              {SITE_CONFIG.navLinks.map((item) => {
+              {brand.navLinks.map((item) => {
                 const isActive = activeHref === item.href;
                 return (
                   <Link
-                    key={item.href}
-                    href={item.href}
+                    key={item.id}
+                    href={isSafeUrl(item.href) ? item.href : "/"}
                     aria-current={isActive ? "location" : undefined}
                     onClick={() => {
                       setActiveHref(item.href);
@@ -322,16 +344,16 @@ export default function Header() {
             <div className="flex flex-col gap-2.5 border-t border-border-subtle pt-4">
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <a
-                  href={SITE_CONFIG.contact.telHref}
+                  href={contactLinks.telHref}
                   onClick={() => setMobileMenuOpen(false)}
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-ez-sky bg-ez-ice px-4 text-sm font-semibold text-ez-navy transition-colors hover:border-ez-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
                 >
                   <PhoneIcon className="h-4 w-4 text-ez-primary-dark" />
-                  <span>Hotline {SITE_CONFIG.contact.hotlineDisplay}</span>
+                  <span>Hotline {brand.contact.hotlineDisplay}</span>
                 </a>
 
                 <a
-                  href={SITE_CONFIG.contact.zaloHref}
+                  href={contactLinks.zaloHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileMenuOpen(false)}
@@ -343,13 +365,13 @@ export default function Header() {
               </div>
 
               <a
-                href={SITE_CONFIG.carWashBranch.url}
+                href={branchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMobileMenuOpen(false)}
                 className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-ez-primary px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ez-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
               >
-                <span>Khám phá {SITE_CONFIG.carWashBranch.name}</span>
+                <span>Khám phá {brand.carWashBranch.name}</span>
                 <ArrowUpRightIcon className="h-4 w-4" />
               </a>
             </div>
