@@ -5,6 +5,8 @@ import ContactForm from "@/components/home/ContactForm";
 import CooperationProcess from "@/components/home/CooperationProcess";
 import { SITE_CONFIG } from "@/lib/site-config";
 
+const BAY_FEATURE_IMAGE_SRC = decodeURI(SITE_CONFIG.images.bayFeature);
+
 const HERO_METRICS = [
   {
     value: "3 mảng",
@@ -444,7 +446,7 @@ export default function HomePage() {
               <div className="water-glass rounded-3xl p-2.5 sm:p-3">
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-ez-ice/40">
                   <Image
-                    src={SITE_CONFIG.images.bayFeature}
+                    src={BAY_FEATURE_IMAGE_SRC}
                     alt="Khoang rửa tiêu chuẩn tại hệ thống điểm Rửa xe 24h của EZ Wash"
                     fill
                     sizes="(max-width: 1024px) 100vw, 42vw"

@@ -117,6 +117,7 @@ function MenuIcon({ open }: { open: boolean }) {
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState<string>("");
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -131,6 +132,67 @@ export default function Header() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileMenuOpen]);
 
+  useEffect(() => {
+    const sections = SITE_CONFIG.navLinks
+      .map((item) => {
+        const hashIndex = item.href.indexOf("#");
+        if (hashIndex === -1) return null;
+        const id = item.href.slice(hashIndex + 1);
+        const element = document.getElementById(id);
+        return element ? { href: item.href, element } : null;
+      })
+      .filter(
+        (entry): entry is { href: (typeof SITE_CONFIG.navLinks)[number]["href"]; element: HTMLElement } =>
+          entry !== null
+      );
+
+    if (sections.length === 0) return;
+
+    const hrefByElement = new Map<Element, string>(
+      sections.map((entry) => [entry.element, entry.href])
+    );
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (window.scrollY < 160) {
+          setActiveHref("");
+          return;
+        }
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top
+          );
+        if (visible.length > 0) {
+          const matchedHref = hrefByElement.get(visible[0].target);
+          if (matchedHref) {
+            setActiveHref(matchedHref);
+          }
+        }
+      },
+      {
+        rootMargin: "-25% 0px -60% 0px",
+        threshold: 0,
+      }
+    );
+
+    for (const { element } of sections) {
+      observer.observe(element);
+    }
+
+    function handleScroll() {
+      if (window.scrollY < 160) {
+        setActiveHref("");
+      }
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-sky-100/80 bg-white/80 shadow-[0_4px_24px_rgba(0,28,72,0.04)] backdrop-blur-xl">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 md:h-24 lg:px-8">
@@ -138,24 +200,42 @@ export default function Header() {
           href="/"
           className="flex shrink-0 items-center rounded-lg py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
           aria-label={`Trang chủ ${SITE_CONFIG.brandName}`}
-          onClick={() => setMobileMenuOpen(false)}
+          onClick={() => {
+            setMobileMenuOpen(false);
+            setActiveHref("");
+          }}
         >
           <BrandMark />
         </Link>
 
         <nav
           aria-label="Điều hướng chính"
-          className="hidden items-center gap-8 lg:flex"
+          className="hidden items-center rounded-full border border-sky-200/75 bg-sky-50/75 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_8px_24px_rgba(0,148,232,0.08)] backdrop-blur-xl lg:flex lg:gap-1 xl:gap-1.5"
         >
-          {SITE_CONFIG.navLinks.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="whitespace-nowrap py-2 text-sm font-semibold text-ez-navy/90 transition-colors hover:text-ez-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ez-primary"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {SITE_CONFIG.navLinks.map((item) => {
+            const isActive = activeHref === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "location" : undefined}
+                onClick={() => setActiveHref(item.href)}
+                className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-2 text-[15px] font-semibold transition-all duration-200 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary xl:px-4 xl:py-2.5 xl:text-base ${
+                  isActive
+                    ? "border-ez-primary/50 bg-gradient-to-b from-white to-sky-50/95 text-ez-primary-dark shadow-[0_6px_18px_rgba(0,148,232,0.2)]"
+                    : "border-white/80 bg-white/65 text-ez-navy shadow-[0_1px_4px_rgba(0,28,72,0.05)] hover:-translate-y-0.5 hover:border-ez-primary/45 hover:bg-white hover:text-ez-primary-dark hover:shadow-[0_8px_20px_rgba(0,148,232,0.16)]"
+                }`}
+              >
+                {isActive ? (
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full bg-ez-primary shadow-[0_0_8px_rgba(0,148,232,0.75)]"
+                  />
+                ) : null}
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="hidden shrink-0 items-center gap-3 md:flex">
@@ -209,17 +289,34 @@ export default function Header() {
           className="border-t border-sky-100/80 bg-white/95 shadow-lg backdrop-blur-xl lg:hidden"
         >
           <div className="mx-auto max-w-7xl space-y-4 px-4 py-4 sm:px-6">
-            <nav aria-label="Điều hướng di động" className="flex flex-col gap-1">
-              {SITE_CONFIG.navLinks.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-xl px-3.5 py-2.5 text-base font-medium text-ez-navy transition-colors hover:bg-ez-ice/60 hover:text-ez-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary"
-                >
-                  {item.label}
-                </Link>
-              ))}
+            <nav aria-label="Điều hướng di động" className="flex flex-col gap-2">
+              {SITE_CONFIG.navLinks.map((item) => {
+                const isActive = activeHref === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isActive ? "location" : undefined}
+                    onClick={() => {
+                      setActiveHref(item.href);
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`flex min-h-[46px] items-center gap-2 rounded-xl border px-4 py-3 text-base font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ez-primary ${
+                      isActive
+                        ? "border-ez-primary/50 bg-sky-50/95 text-ez-primary-dark shadow-[0_4px_14px_rgba(0,148,232,0.14)]"
+                        : "border-sky-100/90 bg-sky-50/45 text-ez-navy hover:border-ez-primary/45 hover:bg-white hover:text-ez-primary-dark"
+                    }`}
+                  >
+                    {isActive ? (
+                      <span
+                        aria-hidden="true"
+                        className="h-2 w-2 rounded-full bg-ez-primary shadow-[0_0_8px_rgba(0,148,232,0.75)]"
+                      />
+                    ) : null}
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
             </nav>
 
             <div className="flex flex-col gap-2.5 border-t border-border-subtle pt-4">
