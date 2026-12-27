@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import CmsImage from "@/components/CmsImage";
 import { SITE_CONFIG } from "@/lib/site-config";
 
 export default function AdminLogin() {
-  const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -18,7 +16,10 @@ export default function AdminLogin() {
     e.preventDefault();
     if (submitting) return;
 
-    if (!username.trim() || !password) {
+    const trimmedUsername = username.trim();
+    const trimmedPassword = password.trim();
+
+    if (!trimmedUsername || !trimmedPassword) {
       setError("Vui lòng nhập đầy đủ tài khoản và mật khẩu.");
       return;
     }
@@ -28,8 +29,12 @@ export default function AdminLogin() {
     try {
       const res = await fetch("/api/admin/auth", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: username.trim(), password }),
+        body: JSON.stringify({
+          username: trimmedUsername,
+          password: trimmedPassword,
+        }),
       });
 
       const payload = (await res.json().catch(() => null)) as {
@@ -38,13 +43,13 @@ export default function AdminLogin() {
 
       if (!res.ok) {
         setError(payload?.error ?? "Đăng nhập không thành công.");
+        setSubmitting(false);
         return;
       }
 
-      router.refresh();
+      window.location.replace("/admin");
     } catch {
       setError("Không thể kết nối máy chủ. Vui lòng thử lại.");
-    } finally {
       setSubmitting(false);
     }
   }
@@ -93,6 +98,7 @@ export default function AdminLogin() {
             </label>
             <input
               id="admin-username"
+              name="username"
               type="text"
               value={username}
               onChange={(e) => {
@@ -100,6 +106,9 @@ export default function AdminLogin() {
                 if (error) setError(null);
               }}
               autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               placeholder="Nhập tài khoản..."
               className="h-11 w-full rounded-xl border border-[#d8e9f6] bg-[#f4faff] px-3.5 text-sm text-[#001c48] placeholder:text-slate-400 focus:border-[#0094e8] focus:bg-white focus:outline-none"
             />
@@ -115,6 +124,7 @@ export default function AdminLogin() {
             <div className="relative">
               <input
                 id="admin-password"
+                name="password"
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => {
@@ -122,6 +132,9 @@ export default function AdminLogin() {
                   if (error) setError(null);
                 }}
                 autoComplete="current-password"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 placeholder="Nhập mật khẩu..."
                 className="h-11 w-full rounded-xl border border-[#d8e9f6] bg-[#f4faff] px-3.5 pr-16 text-sm text-[#001c48] placeholder:text-slate-400 focus:border-[#0094e8] focus:bg-white focus:outline-none"
               />
@@ -149,7 +162,7 @@ export default function AdminLogin() {
             disabled={submitting}
             className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0094e8] px-5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(0,148,232,0.28)] transition-all hover:bg-[#006ba8] disabled:cursor-not-allowed disabled:opacity-65"
           >
-            {submitting ? "Đang xác thực..." : "Đăng nhập"}
+            {submitting ? "Đang mở Studio..." : "Đăng nhập"}
           </button>
         </form>
 

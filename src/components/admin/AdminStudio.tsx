@@ -332,8 +332,11 @@ export default function AdminStudio({
     ) {
       return;
     }
-    await fetch("/api/admin/auth", { method: "DELETE" });
-    router.refresh();
+    await fetch("/api/admin/auth", {
+      method: "DELETE",
+      credentials: "same-origin",
+    });
+    window.location.replace("/admin");
   }
 
   return (

@@ -22,7 +22,7 @@ function getExpectedUsername(): string {
 }
 
 function getExpectedPasswordHashHex(): string {
-  const envPassword = process.env.ADMIN_PASSWORD;
+  const envPassword = process.env.ADMIN_PASSWORD?.trim();
   if (envPassword && envPassword.length > 0) {
     return crypto.createHash("sha256").update(envPassword).digest("hex");
   }
@@ -58,14 +58,18 @@ export function verifyAdminCredentials(
   password: string
 ): boolean {
   const normalizedUser = username.trim().toLowerCase();
-  if (!normalizedUser || !password) {
+  const normalizedPassword = password.trim();
+  if (!normalizedUser || !normalizedPassword) {
     return false;
   }
 
   const expectedUser = getExpectedUsername().toLowerCase();
   const userMatches = safeEqualHash(normalizedUser, expectedUser);
 
-  const inputPassHash = crypto.createHash("sha256").update(password).digest();
+  const inputPassHash = crypto
+    .createHash("sha256")
+    .update(normalizedPassword)
+    .digest();
   const expectedPassHash = Buffer.from(getExpectedPasswordHashHex(), "hex");
   const passMatches = safeEqualBytes(inputPassHash, expectedPassHash);
 
